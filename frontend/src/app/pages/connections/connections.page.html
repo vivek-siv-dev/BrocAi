@@ -1,0 +1,99 @@
+<ion-content [fullscreen]="true">
+  <app-brocai-header></app-brocai-header>
+
+  <div class="conn-shell">
+    <div class="empty-state" *ngIf="!loading && connections.length === 0">
+      <div class="empty-icon">💌</div>
+      <h2 class="font-editorial">No active connections yet</h2>
+      <p>
+        Explore your BrocAi Mind Matches and start a 1-day free conversation with any match!
+      </p>
+      <a routerLink="/matches" class="brocai-btn-primary">Browse Mind Matches →</a>
+    </div>
+
+    <div class="conn-grid" *ngIf="!loading && connections.length > 0">
+      <aside class="threads-sidebar">
+        <div class="side-title">Your Connections</div>
+        <button
+          type="button"
+          class="thread-item"
+          *ngFor="let c of connections"
+          [class.active]="activeConn?.id === c.id"
+          (click)="selectConnection(c)"
+        >
+          <div class="t-avatar" [style.background]="c.target_profile.avatar_color || '#352052'">
+            {{ c.target_profile.avatar_emoji || '✨' }}
+          </div>
+          <div class="t-info">
+            <h4>{{ c.target_profile.full_name }}</h4>
+            <p>{{ c.target_profile.gender }} · {{ c.target_profile.location }}</p>
+          </div>
+        </button>
+      </aside>
+
+      <section class="thread-main" *ngIf="activeConn">
+        <div class="thread-head">
+          <div class="t-avatar" [style.background]="activeConn.target_profile.avatar_color || '#352052'">
+            {{ activeConn.target_profile.avatar_emoji || '✨' }}
+          </div>
+          <div>
+            <h3>{{ activeConn.target_profile.full_name }}, {{ activeConn.target_profile.age }}</h3>
+            <p>
+              {{ activeConn.target_profile.gender }} ·
+              {{ activeConn.target_profile.family_class || activeConn.target_profile.mind_archetype }} ·
+              {{ activeConn.target_profile.location }}
+            </p>
+          </div>
+          <span class="chat-timer-pill" [class.prime]="isPrime" [class.expired]="activeConn.is_chat_expired">
+            {{ isPrime ? '👑 Prime · Unlimited Chat' : '⏳ ' + formatRemaining(activeConn.remaining_seconds) }}
+          </span>
+        </div>
+
+        <div class="thread-messages">
+          <div
+            class="msg-bubble"
+            *ngFor="let m of activeConn.messages"
+            [class.mine]="m.is_mine"
+          >
+            {{ m.content }}
+          </div>
+        </div>
+
+        <!-- Prime Membership Gate after 1-Day Free Chat Expires -->
+        <div class="prime-gate-box" *ngIf="activeConn.is_chat_expired && !isPrime; else normalComposer">
+          <div class="pg-copy">
+            <span class="pg-badge">👑 BROCAI PRIME MEMBERSHIP</span>
+            <h4>Your 1-day free chat with {{ activeConn.target_profile.display_name }} has ended</h4>
+            <p>
+              Upgrade to BrocAi Prime Membership to continue connecting and unlock unlimited chats with all matches.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="brocai-btn-gold"
+            (click)="activatePrime()"
+            [disabled]="upgradingPrime"
+          >
+            {{ upgradingPrime ? 'Activating Prime...' : 'Activate BrocAi Prime 👑' }}
+          </button>
+        </div>
+
+        <ng-template #normalComposer>
+          <div class="err-strip" *ngIf="errorMsg">{{ errorMsg }}</div>
+          <form class="thread-composer" (ngSubmit)="sendMessage()">
+            <input
+              type="text"
+              name="draft"
+              [(ngModel)]="draft"
+              placeholder="Write a thoughtful message..."
+              [disabled]="sending"
+            />
+            <button type="submit" class="brocai-btn-primary" [disabled]="sending || !draft.trim()">
+              Send
+            </button>
+          </form>
+        </ng-template>
+      </section>
+    </div>
+  </div>
+</ion-content>

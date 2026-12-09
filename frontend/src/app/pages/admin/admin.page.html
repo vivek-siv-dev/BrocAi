@@ -1,0 +1,290 @@
+<ion-content [fullscreen]="true">
+  <app-brocai-header></app-brocai-header>
+
+  <div class="admin-shell">
+    <!-- Admin Login Gate -->
+    <div class="admin-login-card" *ngIf="!isAdmin">
+      <span class="eyebrow">BROCAI CONTROL CENTER</span>
+      <h1 class="font-editorial">Admin Sign In</h1>
+      <p class="sub">
+        Sign in with your BrocAi staff account to review deletion feedback, manage profiles &amp; Prime access, and update live website content.
+      </p>
+      <div class="demo-hint">
+        Default local admin: <strong>admin@brocai.app</strong> / <strong>admin123</strong>
+      </div>
+      <div class="err-box" *ngIf="errorMsg">{{ errorMsg }}</div>
+      <form (ngSubmit)="signInAsAdmin()" class="login-form">
+        <input type="email" name="email" [(ngModel)]="loginEmail" placeholder="Admin email" required />
+        <input type="password" name="password" [(ngModel)]="loginPassword" placeholder="Password" required />
+        <button type="submit" class="brocai-btn-gold" [disabled]="loggingIn">
+          {{ loggingIn ? 'Signing in...' : 'Open Admin Dashboard →' }}
+        </button>
+      </form>
+      <a routerLink="/home" class="back-link">← Back to BrocAi Home</a>
+    </div>
+
+    <!-- Admin Workspace -->
+    <ng-container *ngIf="isAdmin">
+      <div class="admin-hero">
+        <div>
+          <span class="eyebrow">BROCAI ADMIN CONTROL CENTER</span>
+          <h1 class="font-editorial">Platform Activity, Feedback &amp; Live Content</h1>
+        </div>
+        <button type="button" class="brocai-btn-gold" (click)="loadOverview()">
+          ↻ Refresh Data
+        </button>
+      </div>
+
+      <div class="admin-tabs">
+        <button type="button" [class.active]="activeTab === 'overview'" (click)="activeTab = 'overview'">
+          📊 Overview &amp; Activity
+        </button>
+        <button type="button" [class.active]="activeTab === 'feedback'" (click)="activeTab = 'feedback'">
+          💍 Deletion Feedback ({{ overview?.deletion_feedbacks?.length || 0 }})
+        </button>
+        <button type="button" [class.active]="activeTab === 'profiles'" (click)="activeTab = 'profiles'">
+          👥 Manage Profiles ({{ overview?.profiles?.length || 0 }})
+        </button>
+        <button type="button" [class.active]="activeTab === 'content'" (click)="activeTab = 'content'">
+          ✏️ Edit Webapp Content
+        </button>
+      </div>
+
+      <div class="loading-card" *ngIf="loading">Loading admin metrics...</div>
+
+      <ng-container *ngIf="!loading && overview">
+        <!-- Tab 1: Overview -->
+        <section *ngIf="activeTab === 'overview'" class="tab-panel">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span>Total Profiles</span>
+              <strong>{{ overview.stats.total_profiles }}</strong>
+              <small>{{ overview.stats.registered_users }} registered · {{ overview.stats.sample_profiles }} curated</small>
+            </div>
+            <div class="stat-card">
+              <span>Completed Interviews</span>
+              <strong>{{ overview.stats.completed_profiles }}</strong>
+              <small>One-time mind onboarding done</small>
+            </div>
+            <div class="stat-card">
+              <span>Prime Members</span>
+              <strong>{{ overview.stats.prime_members }}</strong>
+              <small>Unlimited match chat unlocked</small>
+            </div>
+            <div class="stat-card">
+              <span>Match Connections</span>
+              <strong>{{ overview.stats.total_connections }}</strong>
+              <small>{{ overview.stats.total_messages }} messages sent</small>
+            </div>
+            <div class="stat-card highlight">
+              <span>Marriages Reported 💍</span>
+              <strong>{{ overview.stats.marriages_reported }}</strong>
+              <small>Out of {{ overview.stats.deletion_feedback_count }} deletions</small>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3>Recent Match Connections &amp; Chat Activity</h3>
+            <div class="empty-note" *ngIf="!overview.recent_activity.length">
+              No member connections created yet.
+            </div>
+            <div class="activity-list" *ngIf="overview.recent_activity.length">
+              <div class="activity-row" *ngFor="let a of overview.recent_activity">
+                <div>
+                  <strong>{{ a.sender_name }}</strong> connected with <strong>{{ a.receiver_name }}</strong>
+                </div>
+                <span class="pill">{{ a.message_count }} messages</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 2: Deletion Feedback -->
+        <section *ngIf="activeTab === 'feedback'" class="tab-panel">
+          <div class="panel-card">
+            <h3>Account Deletion &amp; Marriage Success Feedback</h3>
+            <div class="empty-note" *ngIf="!overview.deletion_feedbacks.length">
+              No account deletion feedback submitted yet.
+            </div>
+
+            <div class="feedback-list" *ngIf="overview.deletion_feedbacks.length">
+              <div
+                class="fb-card"
+                *ngFor="let fb of overview.deletion_feedbacks"
+                [class.marriage]="fb.reason_code === 'matched_and_marrying'"
+              >
+                <div class="fb-top">
+                  <div>
+                    <h4>{{ fb.full_name || fb.username }}</h4>
+                    <small>{{ fb.email || 'Guest' }} · {{ fb.gender || 'N/A' }} · {{ fb.location || 'N/A' }}</small>
+                  </div>
+                  <span class="reason-badge" [class.marriage-badge]="fb.reason_code === 'matched_and_marrying'">
+                    {{ fb.reason_label }}
+                  </span>
+                </div>
+                <p class="fb-details" *ngIf="fb.details">“{{ fb.details }}”</p>
+                <div class="fb-actions">
+                  <input
+                    type="text"
+                    [(ngModel)]="fb.admin_note"
+                    placeholder="Add admin review note..."
+                  />
+                  <button type="button" class="brocai-btn-outline small" (click)="saveFeedbackNote(fb)">
+                    Save Note
+                  </button>
+                  <button
+                    type="button"
+                    class="review-btn"
+                    [class.done]="fb.is_reviewed"
+                    (click)="toggleFeedbackReviewed(fb)"
+                  >
+                    {{ fb.is_reviewed ? '✓ Reviewed' : 'Mark Reviewed' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 3: Manage Profiles -->
+        <section *ngIf="activeTab === 'profiles'" class="tab-panel">
+          <div class="panel-card">
+            <div class="toolbar">
+              <h3>All Members &amp; Sample Profiles</h3>
+              <input
+                type="search"
+                [(ngModel)]="profileSearch"
+                placeholder="Search name, city, gender, or class..."
+              />
+            </div>
+
+            <div class="profiles-table">
+              <div class="p-row" *ngFor="let p of filteredProfiles">
+                <div class="p-info">
+                  <strong>{{ p.full_name || p.display_name }}</strong>
+                  <small>
+                    {{ p.gender || 'N/A' }} · {{ p.age || '-' }} yrs · {{ p.location || 'N/A' }} ·
+                    {{ p.family_class || 'No class' }}
+                    <span *ngIf="p.is_sample_profile"> · [Sample]</span>
+                  </small>
+                </div>
+                <div class="p-btns">
+                  <button
+                    type="button"
+                    class="prime-toggle"
+                    [class.active]="p.is_prime"
+                    (click)="togglePrime(p)"
+                  >
+                    {{ p.is_prime ? '👑 Prime' : 'Set Prime' }}
+                  </button>
+                  <button type="button" class="brocai-btn-outline small" (click)="openEditProfile(p)">
+                    Edit
+                  </button>
+                  <button type="button" class="del-btn" (click)="deleteProfile(p)">
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 4: Live Webapp Content Editor -->
+        <section *ngIf="activeTab === 'content' && contentDraft" class="tab-panel">
+          <div class="panel-card">
+            <h3>Edit Live Webapp Content (Updates Home Page Immediately)</h3>
+            <div class="content-form">
+              <div class="cf-field">
+                <label>Top Announcement Banner (leave blank to hide)</label>
+                <input type="text" [(ngModel)]="contentDraft.announcement_banner" placeholder="e.g. ✨ BrocAi Prime 50% off this wedding season!" />
+              </div>
+              <div class="cf-field">
+                <label>Hero Eyebrow Tagline</label>
+                <input type="text" [(ngModel)]="contentDraft.brand_tagline" />
+              </div>
+              <div class="cf-field">
+                <label>Hero Main Headline</label>
+                <input type="text" [(ngModel)]="contentDraft.hero_title" />
+              </div>
+              <div class="cf-field">
+                <label>Hero Subtitle</label>
+                <textarea rows="3" [(ngModel)]="contentDraft.hero_subtitle"></textarea>
+              </div>
+              <div class="cf-field">
+                <label>Primary CTA Button Text</label>
+                <input type="text" [(ngModel)]="contentDraft.cta_primary_text" />
+              </div>
+              <div class="steps-edit-grid">
+                <div class="cf-field">
+                  <label>Step 1 Title</label>
+                  <input type="text" [(ngModel)]="contentDraft.step1_title" />
+                  <label>Step 1 Description</label>
+                  <textarea rows="2" [(ngModel)]="contentDraft.step1_desc"></textarea>
+                </div>
+                <div class="cf-field">
+                  <label>Step 2 Title</label>
+                  <input type="text" [(ngModel)]="contentDraft.step2_title" />
+                  <label>Step 2 Description</label>
+                  <textarea rows="2" [(ngModel)]="contentDraft.step2_desc"></textarea>
+                </div>
+                <div class="cf-field">
+                  <label>Step 3 Title</label>
+                  <input type="text" [(ngModel)]="contentDraft.step3_title" />
+                  <label>Step 3 Description</label>
+                  <textarea rows="2" [(ngModel)]="contentDraft.step3_desc"></textarea>
+                </div>
+              </div>
+              <div class="cf-field">
+                <label>Footer Text</label>
+                <input type="text" [(ngModel)]="contentDraft.footer_text" />
+              </div>
+              <div class="save-bar">
+                <span class="saved-msg" *ngIf="contentSavedMsg">{{ contentSavedMsg }}</span>
+                <button type="button" class="brocai-btn-gold" (click)="saveSiteContent()" [disabled]="savingContent">
+                  {{ savingContent ? 'Publishing...' : 'Save & Publish Live →' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </ng-container>
+    </ng-container>
+  </div>
+
+  <!-- Edit Profile Modal -->
+  <div class="modal-backdrop" *ngIf="editingProfile" (click)="editingProfile = null">
+    <div class="edit-modal" (click)="$event.stopPropagation()">
+      <h3>Edit Profile: {{ editingProfile.full_name || editingProfile.display_name }}</h3>
+      <div class="cf-field">
+        <label>Full Name</label>
+        <input type="text" [(ngModel)]="editingProfile.full_name" />
+      </div>
+      <div class="cf-field">
+        <label>City</label>
+        <input type="text" [(ngModel)]="editingProfile.location" />
+      </div>
+      <div class="cf-field">
+        <label>Occupation</label>
+        <input type="text" [(ngModel)]="editingProfile.occupation" />
+      </div>
+      <div class="cf-field">
+        <label>Family Class</label>
+        <select [(ngModel)]="editingProfile.family_class">
+          <option value="Upper Class">Upper Class</option>
+          <option value="Middle Class">Middle Class</option>
+          <option value="Lower Class">Lower Class</option>
+        </select>
+      </div>
+      <div class="cf-field">
+        <label>Bio</label>
+        <textarea rows="3" [(ngModel)]="editingProfile.bio"></textarea>
+      </div>
+      <div class="save-bar">
+        <button type="button" class="brocai-btn-outline" (click)="editingProfile = null">Cancel</button>
+        <button type="button" class="brocai-btn-primary" (click)="saveEditedProfile()" [disabled]="savingProfile">
+          {{ savingProfile ? 'Saving...' : 'Save Profile' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</ion-content>

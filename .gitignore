@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.sqlite3
+db.sqlite3
+venv/
+.venv/
+node_modules/
+staticfiles/
+.angular/
+frontend/www/
+backend/media/profile_pictures/*
+!backend/media/profile_pictures/.gitkeep
+BroCai/
+.DS_Store
+Thumbs.db

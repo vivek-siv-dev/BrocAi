@@ -1,0 +1,503 @@
+<ion-content [fullscreen]="true">
+  <app-brocai-header></app-brocai-header>
+
+  <div class="profile-shell" *ngIf="loading && !profile">
+    <div class="card">Loading your Mind Map &amp; Profile...</div>
+  </div>
+
+  <div class="profile-shell" *ngIf="!loading && loadError && !profile">
+    <div class="card">{{ loadError }}</div>
+  </div>
+
+  <div class="profile-shell" *ngIf="profile">
+    <div class="profile-hero">
+      <div class="avatar-upload-wrap">
+        <label class="p-avatar clickable" [style.background]="profile.avatar_color || '#352052'" title="Click to upload profile picture">
+          <input
+            type="file"
+            accept="image/*"
+            hidden
+            (change)="onPhotoSelected($event)"
+            [disabled]="uploadingPhoto"
+          />
+          <img
+            *ngIf="profile.profile_picture_url; else emojiAvatar"
+            [src]="profile.profile_picture_url"
+            alt="Your profile picture"
+          />
+          <ng-template #emojiAvatar>
+            {{ profile.avatar_emoji || '✨' }}
+          </ng-template>
+        </label>
+        <label class="cam-pill">
+          <input
+            type="file"
+            accept="image/*"
+            hidden
+            (change)="onPhotoSelected($event)"
+            [disabled]="uploadingPhoto"
+          />
+          {{ uploadingPhoto ? 'Uploading...' : profile.profile_picture_url ? '📷 Change Photo' : '📷 Add Profile Picture' }}
+        </label>
+        <button
+          type="button"
+          class="remove-photo-link"
+          *ngIf="profile.profile_picture_url && !uploadingPhoto"
+          (click)="removePhoto()"
+        >
+          Remove Photo
+        </button>
+        <small class="photo-err" *ngIf="photoError">{{ photoError }}</small>
+      </div>
+      <div class="p-meta">
+        <span class="archetype-pill">{{ profile.mind_archetype || 'Mind Profile In Progress' }}</span>
+        <span class="prime-badge" *ngIf="profile.is_prime">👑 Prime Member</span>
+        <h1 class="font-editorial">
+          {{ profile.full_name || 'Your BrocAi Story' }}
+          <span *ngIf="profile.age">, {{ profile.age }}</span>
+        </h1>
+        <p>
+          <strong *ngIf="profile.gender">{{ profile.gender }}</strong>
+          <span *ngIf="profile.seeking_gender"> (Seeking {{ profile.seeking_gender }})</span>
+          · {{ profile.education || 'Qualification pending' }}
+          · {{ profile.occupation || 'Occupation pending' }}
+          · {{ profile.location || 'City pending' }}
+        </p>
+      </div>
+      <div class="hero-action-col">
+        <label class="brocai-btn-gold upload-hero-btn">
+          <input
+            type="file"
+            accept="image/*"
+            hidden
+            (change)="onPhotoSelected($event)"
+            [disabled]="uploadingPhoto"
+          />
+          {{ uploadingPhoto ? 'Uploading...' : profile.profile_picture_url ? '📷 Update Photo' : '📷 Upload Profile Picture' }}
+        </label>
+        <div class="hero-sub-actions">
+          <button type="button" class="brocai-btn-outline" (click)="openEditModal()">
+            ✏️ Edit Basic Info
+          </button>
+          <a routerLink="/matches" class="brocai-btn-outline">
+            ✨ View Matches
+          </a>
+          <button
+            type="button"
+            class="brocai-btn-outline"
+            *ngIf="!profile.is_prime"
+            (click)="activatePrime()"
+            [disabled]="upgradingPrime"
+          >
+            {{ upgradingPrime ? 'Activating...' : '👑 Go Prime' }}
+          </button>
+          <a *ngIf="!profile.onboarding_completed" routerLink="/chat" class="brocai-btn-outline">
+            💬 Complete Chat
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-grid">
+      <section class="card">
+        <h3>Mind &amp; Emotional Blueprint</h3>
+        <div class="kv-list">
+          <div>
+            <label>Gender &amp; Preference</label>
+            <strong>{{ profile.gender || 'Not set' }} · Looking for {{ profile.seeking_gender || 'Opposite / Open' }}</strong>
+          </div>
+          <div *ngIf="profile.religion || profile.caste">
+            <label>Religion &amp; Caste Preference</label>
+            <strong>
+              {{ profile.religion || 'Not specified' }}
+              <ng-container *ngIf="profile.prefer_caste && profile.caste">
+                · Prefer {{ profile.caste }}
+              </ng-container>
+              <ng-container *ngIf="profile.religion && !profile.prefer_caste">
+                · Open to all castes
+              </ng-container>
+            </strong>
+          </div>
+          <div *ngIf="profile.height || profile.weight || profile.skin_color">
+            <label>Height, Weight &amp; Skin Color</label>
+            <strong>
+              {{ profile.height || '-' }} · {{ profile.weight || '-' }} · {{ profile.skin_color || '-' }}
+            </strong>
+          </div>
+          <div *ngIf="profile.family_members_count">
+            <label>Family Members 🏡</label>
+            <strong>{{ profile.family_members_count }}</strong>
+          </div>
+          <div *ngIf="profile.parents_jobs">
+            <label>Parents' Jobs 💼</label>
+            <strong>{{ profile.parents_jobs }}</strong>
+          </div>
+          <div *ngIf="profile.family_class">
+            <label>Your Family Class ✨</label>
+            <strong>{{ profile.family_class }}</strong>
+          </div>
+          <div *ngIf="profile.preferred_partner_family_class">
+            <label>Preferred Partner Family Class 💍</label>
+            <strong>{{ profile.preferred_partner_family_class }}</strong>
+          </div>
+          <div>
+            <label>Social Battery</label>
+            <strong>{{ profile.social_battery || 'Chat with BrocAi to set' }}</strong>
+          </div>
+          <div>
+            <label>Conflict &amp; Communication</label>
+            <strong>{{ profile.communication_style || 'Chat with BrocAi to set' }}</strong>
+          </div>
+          <div>
+            <label>Love Language</label>
+            <strong>{{ profile.love_language || 'Chat with BrocAi to set' }}</strong>
+          </div>
+          <div>
+            <label>Ideal Sunday Rhythm</label>
+            <strong>{{ profile.weekend_vibe || 'Chat with BrocAi to set' }}</strong>
+          </div>
+          <div *ngIf="profile.green_flag_note">
+            <label>Your Mindset Green Flag</label>
+            <strong class="quote">“{{ profile.green_flag_note }}”</strong>
+          </div>
+          <div *ngIf="profile.favorite_movie">
+            <label>Favorite Movie 🎬</label>
+            <strong>{{ profile.favorite_movie }}</strong>
+          </div>
+          <div *ngIf="profile.favorite_color">
+            <label>Favorite Color 🎨</label>
+            <strong>{{ profile.favorite_color }}</strong>
+          </div>
+          <div *ngIf="profile.loved_most">
+            <label>Whom You Love Most 💛</label>
+            <strong>{{ profile.loved_most }}</strong>
+          </div>
+          <div *ngIf="profile.first_partner_place">
+            <label>First Place to Go Together ✈️</label>
+            <strong>{{ profile.first_partner_place }}</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Personal Interests &amp; Partner Fit</h3>
+        <div class="block">
+          <label>Personal Interests</label>
+          <div class="chips">
+            <span class="rose" *ngFor="let t of profile.interest_tags">{{ t }}</span>
+          </div>
+        </div>
+
+        <div class="block">
+          <label>Core Values</label>
+          <div class="chips">
+            <span class="plum" *ngFor="let v of profile.core_values">{{ v }}</span>
+          </div>
+        </div>
+
+        <div class="block" *ngIf="profile.partner_key_quality">
+          <label>Essential Quality Your Partner Should Have</label>
+          <div class="chips">
+            <span class="sage">{{ profile.partner_key_quality }}</span>
+          </div>
+        </div>
+
+        <div class="block">
+          <label>Top 3 Must-Have Partner Qualities ({{ profile.preferred_age_min }}–{{ profile.preferred_age_max }} yrs)</label>
+          <div class="chips">
+            <span class="sage" *ngFor="let q of (profile.partner_top3_qualities?.length ? profile.partner_top3_qualities : profile.preferred_partner_qualities)">{{ q }}</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card full-width">
+        <div class="liked-head">
+          <div>
+            <h3>Basic Profile &amp; Your Mind Story</h3>
+            <p class="muted-hint" style="margin: 0;">
+              You can update only your <strong>Name</strong>, <strong>Age</strong>, <strong>Qualification</strong>, and <strong>Job</strong> here. Mind &amp; family answers are locked from onboarding.
+            </p>
+          </div>
+          <button type="button" class="brocai-btn-primary" (click)="openEditModal()">
+            ✏️ Edit Name, Age, Qualification &amp; Job
+          </button>
+        </div>
+
+        <div class="basic-summary-grid">
+          <div class="bs-item">
+            <label>Name</label>
+            <strong>{{ profile.full_name || 'Not set' }}</strong>
+          </div>
+          <div class="bs-item">
+            <label>Age</label>
+            <strong>{{ profile.age || 'Not set' }}</strong>
+          </div>
+          <div class="bs-item">
+            <label>Qualification</label>
+            <strong>{{ profile.education || 'Not set' }}</strong>
+          </div>
+          <div class="bs-item">
+            <label>Job / Occupation</label>
+            <strong>{{ profile.occupation || 'Not set' }}</strong>
+          </div>
+        </div>
+
+        <div class="story-readonly" *ngIf="profile.tagline || profile.bio">
+          <p class="story-tagline" *ngIf="profile.tagline">“{{ profile.tagline }}”</p>
+          <p class="story-bio" *ngIf="profile.bio">{{ profile.bio }}</p>
+        </div>
+
+        <div class="save-row" *ngIf="savedBanner">
+          <span class="saved-ok">✓ Basic profile updated cleanly</span>
+        </div>
+      </section>
+
+      <!-- Liked Profiles Shortlist inside User's Profile -->
+      <section class="card full-width">
+        <div class="liked-head">
+          <div>
+            <h3>❤️ Liked Profiles ({{ likedProfiles.length }})</h3>
+            <p class="muted-hint" style="margin: 0;">
+              Profiles you liked with the heart button appear here so you can compare and connect with the right person.
+            </p>
+          </div>
+          <a routerLink="/matches" class="brocai-btn-outline" style="text-decoration: none; padding: 9px 18px; font-size: 13px;">
+            Browse More Matches →
+          </a>
+        </div>
+
+        <div class="liked-empty" *ngIf="likedProfiles.length === 0">
+          You haven't liked any profiles yet. Tap the ❤️ button on any suggested match to save them here!
+        </div>
+
+        <div class="liked-grid" *ngIf="likedProfiles.length > 0">
+          <div class="liked-card" *ngFor="let item of likedProfiles">
+            <div class="liked-top">
+              <div class="liked-avatar" [style.background]="item.profile.avatar_color || '#352052'">
+                <img
+                  *ngIf="item.profile.profile_picture_url; else likedEmoji"
+                  [src]="item.profile.profile_picture_url"
+                  alt="Match avatar"
+                />
+                <ng-template #likedEmoji>
+                  {{ item.profile.avatar_emoji || '✨' }}
+                </ng-template>
+              </div>
+              <div class="liked-meta">
+                <h4>{{ item.profile.full_name }}, {{ item.profile.age }}</h4>
+                <p>
+                  {{ item.profile.gender }} · {{ item.profile.occupation }} · {{ item.profile.location }}
+                </p>
+                <span class="liked-class" *ngIf="item.profile.family_class">{{ item.profile.family_class }}</span>
+              </div>
+              <span class="liked-score">{{ item.compatibility_score }}%</span>
+            </div>
+
+            <p class="liked-note">{{ item.brocai_note }}</p>
+
+            <div class="liked-actions">
+              <button
+                type="button"
+                class="insta-unlike-btn"
+                (click)="unlikeProfile(item)"
+                title="Remove from Liked"
+              >
+                <svg class="insta-heart-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                  />
+                </svg>
+                <span>Liked</span>
+              </button>
+
+              <button
+                type="button"
+                class="brocai-btn-gold liked-connect-btn"
+                (click)="connectWithLiked(item)"
+                [disabled]="connectingId === item.profile.id"
+              >
+                {{
+                  item.connection_id
+                    ? 'Open Chat →'
+                    : connectingId === item.profile.id
+                      ? 'Connecting...'
+                      : '💬 Connect Now →'
+                }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Social Media Handles & Bio Extractor -->
+      <section class="card full-width">
+        <h3>Social Media Handles &amp; Bio Import (Optional)</h3>
+        <p class="muted-hint">
+          Add your social handles or paste your Instagram/LinkedIn bio below to automatically extract interests.
+          <em>(Note: private Instagram/Facebook accounts require OAuth app approval for direct auto-fetch; public HTTPS personal websites or pasted bios import immediately.)</em>
+        </p>
+        <div class="social-grid">
+          <div class="form-field">
+            <label>Instagram Handle</label>
+            <input type="text" [(ngModel)]="instagramHandle" placeholder="@yourhandle" />
+          </div>
+          <div class="form-field">
+            <label>LinkedIn Profile URL</label>
+            <input type="url" [(ngModel)]="linkedinUrl" placeholder="https://linkedin.com/in/..." />
+          </div>
+          <div class="form-field">
+            <label>Public Website (Optional HTTPS)</label>
+            <input type="url" [(ngModel)]="websiteUrl" placeholder="https://yoursite.com" />
+          </div>
+        </div>
+        <div class="form-grid" style="margin-top: 12px;">
+          <div>
+            <label>Paste Social Bio to Extract Interests</label>
+            <textarea
+              rows="2"
+              [(ngModel)]="socialBioDraft"
+              placeholder="e.g. Coffee lover, weekend hiker, indie music & cinema enthusiast..."
+            ></textarea>
+          </div>
+        </div>
+        <div class="save-row">
+          <span class="saved-ok" *ngIf="socialMessage">{{ socialMessage }}</span>
+          <button type="button" class="brocai-btn-outline" (click)="importSocial()" [disabled]="importingSocial">
+            {{ importingSocial ? 'Importing...' : '✨ Save & Extract Interests' }}
+          </button>
+        </div>
+      </section>
+
+      <!-- Danger Zone: Delete Account with Feedback -->
+      <section class="card full-width danger-card">
+        <div class="danger-row">
+          <div>
+            <h3>Delete Account</h3>
+            <p>
+              Found your partner on BrocAi or want to leave? Tell us why so our team can celebrate your story or improve.
+            </p>
+          </div>
+          <button type="button" class="delete-acct-btn" (click)="openDeleteModal()">
+            Delete Account
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Delete Account Feedback Modal -->
+  <div class="modal-backdrop" *ngIf="showDeleteModal" (click)="closeDeleteModal()">
+    <div class="delete-modal animate-fade-up" (click)="$event.stopPropagation()">
+      <button type="button" class="close-modal" (click)="closeDeleteModal()">✕</button>
+      <h2 class="font-editorial">Before you go, tell BrocAi why</h2>
+      <p class="modal-sub">
+        Your feedback helps our team review outcomes and celebrate BrocAi marriages!
+      </p>
+
+      <div class="reason-list">
+        <label class="reason-option" [class.selected]="deleteReasonCode === 'matched_and_marrying'">
+          <input type="radio" name="reason" value="matched_and_marrying" [(ngModel)]="deleteReasonCode" />
+          <div>
+            <strong>💍 Got a match from BrocAi and proceeding to marry</strong>
+            <span>Congratulations! Share your story below if you'd like.</span>
+          </div>
+        </label>
+
+        <label class="reason-option" [class.selected]="deleteReasonCode === 'taking_break'">
+          <input type="radio" name="reason" value="taking_break" [(ngModel)]="deleteReasonCode" />
+          <div>
+            <strong>⏸️ Taking a break from matrimonial search</strong>
+            <span>Stepping back for a while.</span>
+          </div>
+        </label>
+
+        <label class="reason-option" [class.selected]="deleteReasonCode === 'privacy_concerns'">
+          <input type="radio" name="reason" value="privacy_concerns" [(ngModel)]="deleteReasonCode" />
+          <div>
+            <strong>🔒 Privacy or personal preference</strong>
+            <span>Prefer to remove my profile data.</span>
+          </div>
+        </label>
+
+        <label class="reason-option" [class.selected]="deleteReasonCode === 'other'">
+          <input type="radio" name="reason" value="other" [(ngModel)]="deleteReasonCode" />
+          <div>
+            <strong>✍️ Other reasons</strong>
+            <span>Tell our admin team what we could do better.</span>
+          </div>
+        </label>
+      </div>
+
+      <div class="feedback-notes">
+        <label>
+          {{
+            deleteReasonCode === 'matched_and_marrying'
+              ? 'Share your happy news / partner note (optional)'
+              : deleteReasonCode === 'other'
+                ? 'Please share your reason *'
+                : 'Any feedback for the BrocAi team? (optional)'
+          }}
+        </label>
+        <textarea rows="3" [(ngModel)]="deleteDetails" placeholder="Write your message for admin review..."></textarea>
+      </div>
+
+      <div class="delete-err" *ngIf="deleteError">{{ deleteError }}</div>
+
+      <div class="modal-actions">
+        <button type="button" class="brocai-btn-outline" (click)="closeDeleteModal()">Cancel</button>
+        <button
+          type="button"
+          class="confirm-delete-btn"
+          (click)="confirmDeleteAccount()"
+          [disabled]="deletingAccount"
+        >
+          {{ deletingAccount ? 'Deleting...' : 'Confirm & Delete Account' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Restricted Basic Info Edit Modal (Name, Age, Qualification & Job Only) -->
+  <div class="modal-backdrop" *ngIf="showEditModal" (click)="closeEditModal()">
+    <div class="delete-modal animate-fade-up" (click)="$event.stopPropagation()">
+      <button type="button" class="close-modal" (click)="closeEditModal()">✕</button>
+      <h2 class="font-editorial">Edit Basic Profile</h2>
+      <p class="modal-sub">
+        Only your <strong>Name</strong>, <strong>Age</strong>, <strong>Qualification</strong>, and <strong>Job</strong> can be edited. Mind, personality, religion, caste &amp; family answers remain locked.
+      </p>
+
+      <div class="edit-fields-grid">
+        <div class="form-field">
+          <label>Name *</label>
+          <input type="text" [(ngModel)]="editName" placeholder="Your full name" />
+        </div>
+        <div class="form-field">
+          <label>Age *</label>
+          <input type="number" min="18" max="80" [(ngModel)]="editAge" placeholder="Age (18-80)" />
+        </div>
+        <div class="form-field">
+          <label>Qualification *</label>
+          <input type="text" [(ngModel)]="editQualification" placeholder="e.g. B.Tech / MBA / M.Sc" />
+        </div>
+        <div class="form-field">
+          <label>Job / Occupation *</label>
+          <input type="text" [(ngModel)]="editJob" placeholder="e.g. Software Architect" />
+        </div>
+      </div>
+
+      <div class="delete-err" *ngIf="editError">{{ editError }}</div>
+
+      <div class="modal-actions">
+        <button type="button" class="brocai-btn-outline" (click)="closeEditModal()">Cancel</button>
+        <button
+          type="button"
+          class="brocai-btn-primary"
+          (click)="saveBasicProfile()"
+          [disabled]="saving"
+        >
+          {{ saving ? 'Saving...' : 'Save Changes' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</ion-content>

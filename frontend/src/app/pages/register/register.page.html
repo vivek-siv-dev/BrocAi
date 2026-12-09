@@ -1,0 +1,158 @@
+<ion-content [fullscreen]="true">
+  <div class="auth-shell">
+    <div class="auth-left">
+      <a routerLink="/home" class="brand">
+        <img
+          src="/assets/icon/brocai-official-icon.png"
+          alt="BrocAi official icon"
+          class="brand-mark-img"
+        />
+        <span class="brand-name">Broc<span>Ai</span></span>
+      </a>
+
+      <div class="left-copy">
+        <span class="pill">CRAFTED FOR REAL LOVE</span>
+        <h1 class="font-editorial">
+          Begin your love story.<br />
+          One heartfelt conversation away.
+        </h1>
+        <p>
+          Skip stiff bio-data forms. Chat naturally with BrocAi—your trusted friend—about
+          your heart, dreams, and family values to discover someone made for you.
+        </p>
+
+        <div class="steps-preview">
+          <div class="sp-item">
+            <span>01</span>
+            <div>
+              <strong>Chat in English or മലയാളം</strong>
+              <small>Quick, natural, zero-pressure conversation</small>
+            </div>
+          </div>
+          <div class="sp-item">
+            <span>02</span>
+            <div>
+              <strong>Upload Your Photo &amp; View Matches</strong>
+              <small>Ranked by mindset, values &amp; shared interests</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-right">
+      <div class="auth-card animate-fade-up">
+        <div class="tabs">
+          <button
+            type="button"
+            [class.active]="mode === 'register'"
+            (click)="switchMode('register')"
+          >
+            Create Account
+          </button>
+          <button
+            type="button"
+            [class.active]="mode === 'login'"
+            (click)="switchMode('login')"
+          >
+            Sign In
+          </button>
+        </div>
+
+        <h2 class="font-editorial">
+          {{ mode === 'register' ? 'Welcome to BrocAi' : 'Welcome back, friend' }}
+        </h2>
+        <p class="sub">
+          {{
+            mode === 'register'
+              ? 'Your friend BrocAi is waiting inside to get to know you.'
+              : 'Pick up your BrocAi conversation or explore your matches.'
+          }}
+        </p>
+
+        <div class="error-banner" *ngIf="errorMsg">{{ errorMsg }}</div>
+
+        <form (ngSubmit)="submit()" class="auth-form">
+          <div class="field" *ngIf="mode === 'register'">
+            <label for="name">Your Name</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              [(ngModel)]="name"
+              placeholder="e.g. Aarav or Ananya"
+              autocomplete="name"
+            />
+          </div>
+
+          <div class="field">
+            <label for="email">Email Address</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              [(ngModel)]="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+            />
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              [(ngModel)]="password"
+              placeholder="At least 6 characters"
+              autocomplete="current-password"
+            />
+          </div>
+
+          <div class="field">
+            <label>Preferred BrocAi Chat Language</label>
+            <div class="lang-picker">
+              <button
+                type="button"
+                [class.active]="chatLanguage === 'en'"
+                (click)="selectChatLanguage('en')"
+              >
+                English
+              </button>
+              <button
+                type="button"
+                [class.active]="chatLanguage === 'ml'"
+                (click)="selectChatLanguage('ml')"
+              >
+                മലയാളം (Malayalam)
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="brocai-btn-primary submit-btn" [disabled]="loading">
+            {{
+              loading
+                ? 'Preparing your lounge...'
+                : mode === 'register'
+                  ? 'Sign Up & Meet BrocAi →'
+                  : 'Sign In →'
+            }}
+          </button>
+        </form>
+
+        <div class="or-divider"><span>or explore right away</span></div>
+
+        <button
+          type="button"
+          class="brocai-btn-outline guest-btn"
+          (click)="continueAsGuest()"
+          [disabled]="guestLoading"
+        >
+          {{ guestLoading ? 'Opening guest lounge...' : 'Continue Instantly as Guest Friend ✨' }}
+        </button>
+
+        <a routerLink="/home" class="back-home">← Back to Home</a>
+      </div>
+    </div>
+  </div>
+</ion-content>

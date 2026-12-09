@@ -1,0 +1,340 @@
+<ion-content [fullscreen]="true">
+  <app-brocai-header></app-brocai-header>
+
+  <div class="matches-shell">
+    <!-- Banner -->
+    <section class="matches-hero">
+      <div>
+        <span class="eyebrow">BROCAI MIND &amp; INTEREST RANKING</span>
+        <h1 class="font-editorial">
+          Matches chosen for how you <span>think &amp; live</span>
+        </h1>
+        <p *ngIf="myProfile">
+          Showing ranked compatibility for
+          <strong>{{ myProfile.display_name }}</strong>
+          <span *ngIf="myProfile.mind_archetype"> · {{ myProfile.mind_archetype }}</span>
+        </p>
+      </div>
+
+      <div class="hero-actions" style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a routerLink="/profile" class="brocai-btn-outline">
+          👤 My Profile
+        </a>
+        <a routerLink="/chat" class="brocai-btn-gold">
+          💬 BrocAi Chat
+        </a>
+      </div>
+    </section>
+
+    <!-- Prompt if onboarding not completed -->
+    <div class="onboarding-nudge" *ngIf="myProfile && !myProfile.onboarding_completed">
+      <div>
+        <strong>Tip from BrocAi:</strong> Finish your 2-minute friend chat so your scores reflect your real interests &amp; mindset!
+      </div>
+      <a routerLink="/chat" class="brocai-btn-primary">Finish Friend Chat →</a>
+    </div>
+
+    <!-- Filter & Search Bar -->
+    <div class="controls-bar">
+      <div class="filter-pills">
+        <button
+          type="button"
+          [class.active]="filterTab === 'all'"
+          (click)="filterTab = 'all'"
+        >
+          All Matches ({{ matches.length }})
+        </button>
+        <button
+          type="button"
+          [class.active]="filterTab === 'top'"
+          (click)="filterTab = 'top'"
+        >
+          85%+ Soul Matches
+        </button>
+        <button
+          type="button"
+          [class.active]="filterTab === 'shortlisted'"
+          (click)="filterTab = 'shortlisted'"
+        >
+          Liked ❤️ ({{ shortlistedCount }})
+        </button>
+        <button
+          type="button"
+          [class.active]="filterTab === 'connected'"
+          (click)="filterTab = 'connected'"
+        >
+          Connected 💬
+        </button>
+      </div>
+
+      <div class="search-sort-group">
+        <select class="sort-select" [(ngModel)]="sortBy" aria-label="Sort matches">
+          <option value="overall">Sort: Best Overall</option>
+          <option value="interests">Sort: Highest Interests</option>
+          <option value="mindset">Sort: Highest Mindset</option>
+          <option value="family_class">Sort: Family Class Fit</option>
+        </select>
+
+        <input
+          type="search"
+          class="search-input"
+          [(ngModel)]="searchQuery"
+          placeholder="Search by interest, city, or class..."
+        />
+      </div>
+    </div>
+
+    <div class="loading-box" *ngIf="loading">
+      Calculating mind &amp; interest compatibility...
+    </div>
+
+    <div class="empty-box" *ngIf="!loading && filteredMatches.length === 0">
+      No matches in this filter yet. Try switching to "All Matches" or refining your interests with BrocAi!
+    </div>
+
+    <!-- Matches Grid -->
+    <div class="matches-grid" *ngIf="!loading && filteredMatches.length">
+      <article
+        class="match-card animate-fade-up"
+        *ngFor="let m of filteredMatches"
+        (click)="openDetail(m)"
+      >
+        <div class="card-top">
+          <div class="avatar-ring" [style.background]="m.profile.avatar_color || '#352052'">
+            {{ m.profile.avatar_emoji || '✨' }}
+          </div>
+
+          <div class="person-meta">
+            <div class="name-row">
+              <h3>{{ m.profile.full_name }}, {{ m.profile.age }}</h3>
+            </div>
+            <p class="role">
+              {{ m.profile.gender }} · {{ m.profile.occupation }} · {{ m.profile.location }}
+            </p>
+            <div class="meta-pills">
+              <span class="priority-tag" *ngIf="m.priority_badge">✦ {{ m.priority_badge }}</span>
+              <span class="archetype-tag">{{ m.profile.mind_archetype }}</span>
+              <span class="class-tag" *ngIf="m.profile.religion">
+                {{ m.profile.religion }}<ng-container *ngIf="m.profile.caste"> · {{ m.profile.caste }}</ng-container>
+              </span>
+              <span class="class-tag" *ngIf="m.profile.family_class">{{ m.profile.family_class }}</span>
+            </div>
+          </div>
+
+          <div class="score-ring" title="Overall Compatibility">
+            <svg viewBox="0 0 60 60">
+              <circle class="bg" cx="30" cy="30" r="24" />
+              <circle
+                class="fg"
+                cx="30"
+                cy="30"
+                r="24"
+                [style.strokeDashoffset]="ringStrokeDashoffset(m.compatibility_score)"
+              />
+            </svg>
+            <div class="score-text">
+              <strong>{{ m.compatibility_score }}%</strong>
+              <span>Match</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="tagline">“{{ m.profile.tagline }}”</p>
+
+        <div class="brocai-whisper">
+          <span class="whisper-label">BrocAi says:</span>
+          {{ m.brocai_note }}
+        </div>
+
+        <!-- Mini Compatibility Bars -->
+        <div class="bars-grid">
+          <div class="bar-item">
+            <div class="bar-head">
+              <span>Interests</span>
+              <strong>{{ m.breakdown.interests }}%</strong>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill rose" [style.width.%]="m.breakdown.interests"></div>
+            </div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-head">
+              <span>Mindset</span>
+              <strong>{{ m.breakdown.mindset }}%</strong>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill plum" [style.width.%]="m.breakdown.mindset"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shared Interests -->
+        <div class="chips-row">
+          <span class="shared-chip" *ngFor="let tag of (m.shared_interests.length ? m.shared_interests : m.profile.interest_tags).slice(0, 3)">
+            {{ tag }}
+          </span>
+        </div>
+
+        <div class="card-actions">
+          <button
+            type="button"
+            class="insta-like-btn"
+            [class.liked]="m.is_shortlisted"
+            (click)="toggleShortlist(m, $event)"
+            [attr.aria-label]="m.is_shortlisted ? 'Unlike profile' : 'Like profile'"
+          >
+            <svg class="insta-heart-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+              />
+            </svg>
+            <span>{{ m.is_shortlisted ? 'Liked' : 'Like' }}</span>
+          </button>
+
+          <button type="button" class="connect-btn" (click)="openDetail(m); $event.stopPropagation()">
+            {{ m.connection_id ? 'Open Chat →' : 'View Mind Fit & Connect →' }}
+          </button>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- Deep Compatibility Detail Modal -->
+  <div class="modal-backdrop" *ngIf="selectedMatch" (click)="closeDetail()">
+    <div class="detail-modal animate-fade-up" (click)="$event.stopPropagation()">
+      <button type="button" class="close-modal" (click)="closeDetail()">✕</button>
+
+      <div class="modal-head">
+        <div class="modal-avatar" [style.background]="selectedMatch.profile.avatar_color || '#352052'">
+          {{ selectedMatch.profile.avatar_emoji || '✨' }}
+        </div>
+        <div>
+          <span class="archetype-tag">{{ selectedMatch.profile.mind_archetype }}</span>
+          <h2 class="font-editorial">
+            {{ selectedMatch.profile.full_name }}, {{ selectedMatch.profile.age }}
+          </h2>
+          <p class="modal-sub">
+            {{ selectedMatch.profile.gender }} ·
+            {{ selectedMatch.profile.education }} · {{ selectedMatch.profile.occupation }} ·
+            {{ selectedMatch.profile.location }}
+          </p>
+        </div>
+        <div class="modal-score">{{ selectedMatch.compatibility_score }}% Match</div>
+      </div>
+
+      <p class="modal-bio">{{ selectedMatch.profile.bio }}</p>
+
+      <div class="modal-whisper">
+        <strong>Why BrocAi paired you:</strong> {{ selectedMatch.brocai_note }}
+      </div>
+
+      <div class="four-pillars">
+        <div class="pillar">
+          <span>Interests</span>
+          <strong>{{ selectedMatch.breakdown.interests }}%</strong>
+        </div>
+        <div class="pillar">
+          <span>Mindset</span>
+          <strong>{{ selectedMatch.breakdown.mindset }}%</strong>
+        </div>
+        <div class="pillar">
+          <span>Family Class</span>
+          <strong>{{ selectedMatch.breakdown.family_class }}%</strong>
+        </div>
+        <div class="pillar">
+          <span>Partner Fit</span>
+          <strong>{{ selectedMatch.breakdown.partner_fit }}%</strong>
+        </div>
+      </div>
+
+      <div class="mind-details-grid">
+        <div class="md-box">
+          <label>Mind, Profile &amp; Family Roots</label>
+          <p *ngIf="selectedMatch.profile.height || selectedMatch.profile.weight || selectedMatch.profile.skin_color">
+            <strong>Appearance:</strong>
+            {{ selectedMatch.profile.height || '-' }} · {{ selectedMatch.profile.weight || '-' }} · {{ selectedMatch.profile.skin_color || '-' }}
+          </p>
+          <p><strong>Social Battery:</strong> {{ selectedMatch.profile.social_battery }}</p>
+          <p><strong>Conflict Style:</strong> {{ selectedMatch.profile.communication_style }}</p>
+          <p><strong>Love Language:</strong> {{ selectedMatch.profile.love_language }}</p>
+          <p *ngIf="selectedMatch.profile.religion || selectedMatch.profile.caste">
+            <strong>Religion &amp; Caste:</strong>
+            {{ selectedMatch.profile.religion || 'Not specified' }}
+            <ng-container *ngIf="selectedMatch.profile.caste"> · {{ selectedMatch.profile.caste }}</ng-container>
+          </p>
+          <p *ngIf="selectedMatch.profile.family_class">
+            <strong>Family Class:</strong> {{ selectedMatch.profile.family_class }}
+          </p>
+          <p *ngIf="selectedMatch.profile.family_members_count">
+            <strong>Family:</strong> {{ selectedMatch.profile.family_members_count }}
+          </p>
+          <p *ngIf="selectedMatch.profile.parents_jobs">
+            <strong>Parents:</strong> {{ selectedMatch.profile.parents_jobs }}
+          </p>
+        </div>
+        <div class="md-box">
+          <label>Heart, Favorites &amp; Partner Values</label>
+          <p *ngIf="selectedMatch.profile.favorite_movie">
+            <strong>🎬 Favorite Movie:</strong> {{ selectedMatch.profile.favorite_movie }}
+          </p>
+          <p *ngIf="selectedMatch.profile.favorite_color">
+            <strong>🎨 Favorite Color:</strong> {{ selectedMatch.profile.favorite_color }}
+          </p>
+          <p *ngIf="selectedMatch.profile.first_partner_place">
+            <strong>✈️ First Trip Dream:</strong> {{ selectedMatch.profile.first_partner_place }}
+          </p>
+          <p class="italic-quote">“{{ selectedMatch.profile.green_flag_note }}”</p>
+          <div class="pill-wrap">
+            <span *ngFor="let v of selectedMatch.profile.core_values">{{ v }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Icebreaker Sender -->
+      <div class="icebreaker-box" *ngIf="!selectedMatch.connection_id">
+        <label>Send a Warm Intro (or tap a BrocAi starter)</label>
+        <div class="starter-pills">
+          <button
+            type="button"
+            *ngFor="let s of selectedMatch.icebreakers"
+            (click)="pickIcebreaker(s)"
+          >
+            {{ s }}
+          </button>
+        </div>
+        <textarea [(ngModel)]="icebreakerDraft" rows="2"></textarea>
+      </div>
+
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="insta-like-btn"
+          [class.liked]="selectedMatch.is_shortlisted"
+          (click)="toggleShortlist(selectedMatch)"
+        >
+          <svg class="insta-heart-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+            />
+          </svg>
+          <span>{{ selectedMatch.is_shortlisted ? 'Liked' : 'Like Profile' }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="brocai-btn-primary"
+          [disabled]="connecting"
+          (click)="connectNow(selectedMatch)"
+        >
+          {{
+            selectedMatch.connection_id
+              ? 'Open Conversation →'
+              : connecting
+                ? 'Sending Intro...'
+                : 'Send Warm Intro & Connect →'
+          }}
+        </button>
+      </div>
+    </div>
+  </div>
+</ion-content>

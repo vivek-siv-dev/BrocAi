@@ -1,0 +1,415 @@
+<ion-content [fullscreen]="true">
+  <app-brocai-header></app-brocai-header>
+
+  <div class="chat-workspace">
+    <!-- Left / Main Conversational Lounge -->
+    <section class="chat-panel">
+      <div class="chat-topbar">
+        <div class="friend-id">
+          <img
+            src="/assets/icon/brocai-official-icon.png"
+            alt="BrocAi official icon"
+            class="friend-avatar-img"
+          />
+          <div>
+            <h2>{{ currentLanguage === 'ml' ? 'BrocAi · നിങ്ങളുടെ സുഹൃത്ത്' : 'BrocAi · Your Matchmaker Friend' }}</h2>
+            <p>{{ stepGuideLabel }}</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="lang-switch" role="group" aria-label="Chat language">
+            <button
+              type="button"
+              [class.active]="currentLanguage === 'en'"
+              (click)="switchLanguage('en')"
+              [disabled]="typing"
+            >
+              English
+            </button>
+            <button
+              type="button"
+              [class.active]="currentLanguage === 'ml'"
+              (click)="switchLanguage('ml')"
+              [disabled]="typing"
+            >
+              മലയാളം
+            </button>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span>Mind Map</span>
+              <strong>{{ session?.completion_percent || 0 }}%</strong>
+            </div>
+            <div class="progress-track">
+              <div
+                class="progress-fill"
+                [style.width.%]="session?.completion_percent || 0"
+              ></div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="mobile-snap-btn"
+            (click)="toggleMobileSnapshot()"
+          >
+            {{ showMobileSnapshot ? 'Hide Card' : 'Mind Card' }}
+          </button>
+
+          <button
+            type="button"
+            class="reset-btn"
+            *ngIf="!session?.is_completed && !profile?.onboarding_completed"
+            (click)="restartChat()"
+            title="Start fresh"
+          >
+            ↺ Restart
+          </button>
+        </div>
+      </div>
+
+      <!-- Messages Stream -->
+      <div class="messages-stream" #chatScroll>
+        <div class="loading-state" *ngIf="loading">
+          Waking up BrocAi...
+        </div>
+
+        <ng-container *ngIf="!loading && session">
+          <div
+            *ngFor="let msg of session.messages"
+            class="msg-row animate-fade-up"
+            [class.user-row]="msg.sender === 'user'"
+          >
+            <div class="msg-avatar" *ngIf="msg.sender === 'brocai'">B</div>
+            <div
+              class="bubble"
+              [class.bot]="msg.sender === 'brocai'"
+              [class.user]="msg.sender === 'user'"
+              [innerHTML]="formatMessage(msg.content)"
+            ></div>
+          </div>
+
+          <!-- Typing Indicator -->
+          <div class="msg-row" *ngIf="typing">
+            <div class="msg-avatar">B</div>
+            <div class="bubble bot typing-bubble">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <!-- Completion CTA Banner + Profile Photo Upload -->
+          <div class="completion-card animate-fade-up" *ngIf="session.is_completed">
+            <div class="comp-left">
+              <span class="comp-badge">✨ {{ profile?.mind_archetype || 'Mind Profile Ready' }}</span>
+              <h3 class="font-editorial">
+                {{
+                  currentLanguage === 'ml'
+                    ? 'നിങ്ങൾക്ക് ചേരുന്ന BrocAi മാച്ചുകൾ തയ്യാറാണ്'
+                    : 'Your BrocAi Match List Is Ready'
+                }}
+              </h3>
+              <p>
+                {{
+                  currentLanguage === 'ml'
+                    ? 'നിങ്ങളുടെ താല്പര്യങ്ങളും ചിന്താഗതിയും പങ്കാളി ഗുണങ്ങളും അടിസ്ഥാനമാക്കി മികച്ച പ്രൊഫൈലുകൾ തയ്യാറാക്കിയിട്ടുണ്ട്.'
+                    : 'We ranked matches by personal interest overlap, emotional mindset alignment, and preferred partner qualities.'
+                }}
+              </p>
+
+              <!-- Optional Profile Photo Upload right after profile creation -->
+              <div class="photo-step">
+                <div class="photo-thumb">
+                  <img
+                    *ngIf="profile?.profile_picture_url; else initialAvatar"
+                    [src]="profile?.profile_picture_url"
+                    alt="Your profile picture"
+                  />
+                  <ng-template #initialAvatar>
+                    <span>{{ (profile?.nickname || 'B')[0] }}</span>
+                  </ng-template>
+                </div>
+                <div class="photo-actions">
+                  <label class="photo-upload-btn">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      (change)="onPhotoSelected($event)"
+                      [disabled]="uploadingPhoto"
+                    />
+                    {{
+                      uploadingPhoto
+                        ? (currentLanguage === 'ml' ? 'അപ്‌ലോഡ് ചെയ്യുന്നു...' : 'Uploading...')
+                        : profile?.profile_picture_url
+                          ? (currentLanguage === 'ml' ? '📷 ഫോട്ടോ മാറ്റൂ' : '📷 Change Photo')
+                          : (currentLanguage === 'ml' ? '📷 പ്രൊഫൈൽ ഫോട്ടോ ചേർക്കൂ' : '📷 Add Your Profile Picture')
+                    }}
+                  </label>
+                  <button
+                    type="button"
+                    class="photo-remove-btn"
+                    *ngIf="profile?.profile_picture_url && !uploadingPhoto"
+                    (click)="removePhoto()"
+                  >
+                    {{ currentLanguage === 'ml' ? 'നീക്കം ചെയ്യൂ' : 'Remove' }}
+                  </button>
+                  <small class="photo-err" *ngIf="photoError">{{ photoError }}</small>
+                </div>
+              </div>
+            </div>
+            <div class="comp-cta-group">
+              <a routerLink="/profile" class="brocai-btn-outline">
+                {{ currentLanguage === 'ml' ? '👤 എന്റെ പ്രൊഫൈൽ' : '👤 My Profile' }}
+              </a>
+              <a routerLink="/matches" class="brocai-btn-primary">
+                {{ currentLanguage === 'ml' ? 'എന്റെ മാച്ചുകൾ കാണൂ →' : 'Explore My Matches →' }}
+              </a>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+
+      <!-- Quick Replies + Composer -->
+      <div class="composer-area" *ngIf="!session?.is_completed">
+        <div class="error-strip" *ngIf="errorMsg">{{ errorMsg }}</div>
+
+        <div class="chips-tray" *ngIf="activeQuickReplies.length">
+          <div class="chips-hint" *ngIf="inputMode === 'multi_chips'">
+            {{
+              currentLanguage === 'ml'
+                ? 'നിങ്ങൾക്ക് ചേരുന്നവയെല്ലാം തിരഞ്ഞെടുക്കൂ (വേണമെങ്കിൽ താഴെ ടൈപ്പ് ചെയ്യാം)'
+                : 'Tap all that resonate (optional: add your own note below)'
+            }}
+          </div>
+          <div class="chips-list">
+            <button
+              type="button"
+              *ngFor="let chip of activeQuickReplies"
+              class="quick-chip"
+              [class.selected]="isChipSelected(chip)"
+              (click)="toggleChip(chip)"
+            >
+              <span *ngIf="isChipSelected(chip)">✓ </span>{{ chip }}
+            </button>
+          </div>
+
+          <button
+            type="button"
+            class="chips-continue-btn"
+            *ngIf="inputMode === 'multi_chips' && selectedChips.length > 0"
+            (click)="sendCurrentInput()"
+            [disabled]="typing"
+          >
+            {{
+              currentLanguage === 'ml'
+                ? selectedChips.length + ' എണ്ണം തിരഞ്ഞെടുത്തു · തുടരൂ →'
+                : 'Continue with ' + selectedChips.length + ' selected →'
+            }}
+          </button>
+        </div>
+
+        <form class="input-bar" (ngSubmit)="sendCurrentInput()">
+          <input
+            type="text"
+            name="draft"
+            [(ngModel)]="draft"
+            [placeholder]="
+              selectedChips.length
+                ? (currentLanguage === 'ml'
+                    ? selectedChips.length + ' തിരഞ്ഞെടുത്തു — സന്ദേശം ചേർക്കാം അല്ലെങ്കിൽ അയക്കൂ →'
+                    : 'Selected ' + selectedChips.length + ' — add a note or press Send →')
+                : (currentLanguage === 'ml'
+                    ? 'ഒരു സുഹൃത്തിനോട് എന്നപോലെ മലയാളത്തിലോ ഇംഗ്ലീഷിലോ മറുപടി നൽകൂ...'
+                    : 'Reply to BrocAi naturally like texting a friend...')
+            "
+            [disabled]="typing"
+          />
+          <button
+            type="submit"
+            class="send-btn"
+            [disabled]="typing || (!draft.trim() && selectedChips.length === 0)"
+          >
+            {{ currentLanguage === 'ml' ? 'അയക്കൂ →' : 'Send →' }}
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Right Column: Live Mind & Interest Card -->
+    <aside class="live-card" [class.mobile-open]="showMobileSnapshot">
+      <div class="live-header">
+        <span class="live-dot"></span>
+        <span>LIVE MIND &amp; INTEREST SNAPSHOT</span>
+      </div>
+
+      <div class="identity-block">
+        <div class="id-avatar">
+          <img
+            *ngIf="profile?.profile_picture_url; else sideInitial"
+            [src]="profile?.profile_picture_url"
+            alt="Profile avatar"
+          />
+          <ng-template #sideInitial>
+            {{ (extracted['nickname'] || profile?.nickname || 'B')[0] }}
+          </ng-template>
+        </div>
+        <div>
+          <h3>{{ extracted['full_name'] || profile?.full_name || 'Getting to know you...' }}</h3>
+          <p>
+            <ng-container *ngIf="extracted['age'] || profile?.age">
+              {{ extracted['age'] || profile?.age }} yrs
+            </ng-container>
+            <ng-container *ngIf="extracted['gender'] || profile?.gender">
+              · {{ extracted['gender'] || profile?.gender }}
+            </ng-container>
+            <ng-container *ngIf="extracted['location'] || profile?.location">
+              · {{ extracted['location'] || profile?.location }}
+            </ng-container>
+            <ng-container *ngIf="extracted['height'] || profile?.height || extracted['weight'] || profile?.weight || extracted['skin_color'] || profile?.skin_color">
+              <br />
+              <span *ngIf="extracted['height'] || profile?.height">{{ extracted['height'] || profile?.height }}</span>
+              <span *ngIf="extracted['weight'] || profile?.weight"> · {{ extracted['weight'] || profile?.weight }}</span>
+              <span *ngIf="extracted['skin_color'] || profile?.skin_color"> · {{ extracted['skin_color'] || profile?.skin_color }}</span>
+            </ng-container>
+            <ng-container *ngIf="!extracted['age'] && !extracted['location']">
+              Chat with BrocAi to fill your story
+            </ng-container>
+          </p>
+        </div>
+        <label class="side-photo-btn" title="Upload your profile picture">
+          <input
+            type="file"
+            accept="image/*"
+            hidden
+            (change)="onPhotoSelected($event)"
+            [disabled]="uploadingPhoto"
+          />
+          {{ profile?.profile_picture_url ? '📷' : '+ 📷' }}
+        </label>
+      </div>
+
+      <div class="snapshot-section" *ngIf="extracted['education'] || extracted['occupation'] || profile?.education">
+        <label>Qualification &amp; Craft</label>
+        <p class="val">
+          {{ extracted['education'] || profile?.education }}
+          <span *ngIf="(extracted['occupation'] || profile?.occupation) && (extracted['occupation'] || profile?.occupation) !== (extracted['education'] || profile?.education)">
+            — {{ extracted['occupation'] || profile?.occupation }}
+          </span>
+        </p>
+      </div>
+
+      <div class="snapshot-section" *ngIf="extracted['religion'] || extracted['caste'] || extracted['prefer_caste'] !== undefined || profile?.religion">
+        <label>Religion &amp; Community</label>
+        <ul class="mind-list">
+          <li *ngIf="extracted['religion'] || profile?.religion">
+            <strong>🕊️ Religion:</strong> {{ extracted['religion'] || profile?.religion }}
+          </li>
+          <li *ngIf="extracted['prefer_caste'] || profile?.prefer_caste">
+            <strong>✨ Caste Preference:</strong> {{ extracted['caste'] || profile?.caste }}
+          </li>
+          <li *ngIf="extracted['prefer_caste'] === false">
+            <strong>✨ Caste Preference:</strong> Open to all castes
+          </li>
+        </ul>
+      </div>
+
+      <div class="snapshot-section" *ngIf="extracted['family_members_count'] || extracted['parents_jobs'] || extracted['family_class'] || profile?.family_class">
+        <label>Family &amp; Background</label>
+        <ul class="mind-list">
+          <li *ngIf="extracted['family_members_count'] || profile?.family_members_count">
+            <strong>🏡 Family:</strong> {{ extracted['family_members_count'] || profile?.family_members_count }}
+          </li>
+          <li *ngIf="extracted['parents_jobs'] || profile?.parents_jobs">
+            <strong>💼 Parents:</strong> {{ extracted['parents_jobs'] || profile?.parents_jobs }}
+          </li>
+          <li *ngIf="extracted['family_class'] || profile?.family_class">
+            <strong>✨ Class:</strong> {{ extracted['family_class'] || profile?.family_class }}
+          </li>
+          <li *ngIf="extracted['preferred_partner_family_class'] || profile?.preferred_partner_family_class">
+            <strong>💍 Partner Class:</strong> {{ extracted['preferred_partner_family_class'] || profile?.preferred_partner_family_class }}
+          </li>
+        </ul>
+      </div>
+
+      <div class="snapshot-section" *ngIf="(extracted['interest_tags'] || profile?.interest_tags)?.length">
+        <label>Personal Interests</label>
+        <div class="pill-group">
+          <span class="rose-pill" *ngFor="let tag of (extracted['interest_tags'] || profile?.interest_tags)">
+            {{ tag }}
+          </span>
+        </div>
+      </div>
+
+      <div class="snapshot-section" *ngIf="extracted['communication_style'] || extracted['social_battery'] || extracted['love_language']">
+        <label>Mind &amp; Emotional Rhythm</label>
+        <ul class="mind-list">
+          <li *ngIf="extracted['social_battery']">
+            <strong>Energy:</strong> {{ extracted['social_battery'] }}
+          </li>
+          <li *ngIf="extracted['communication_style']">
+            <strong>Conflict:</strong> {{ extracted['communication_style'] }}
+          </li>
+          <li *ngIf="extracted['love_language']">
+            <strong>Love Language:</strong> {{ extracted['love_language'] }}
+          </li>
+          <li *ngIf="extracted['weekend_vibe']">
+            <strong>Sunday Vibe:</strong> {{ extracted['weekend_vibe'] }}
+          </li>
+        </ul>
+      </div>
+
+      <div class="snapshot-section" *ngIf="(extracted['core_values'] || profile?.core_values)?.length">
+        <label>Core Values</label>
+        <div class="pill-group">
+          <span class="plum-pill" *ngFor="let v of (extracted['core_values'] || profile?.core_values)">
+            {{ v }}
+          </span>
+        </div>
+      </div>
+
+      <div class="snapshot-section" *ngIf="extracted['favorite_movie'] || extracted['favorite_color'] || extracted['loved_most'] || extracted['first_partner_place'] || profile?.favorite_movie">
+        <label>Heart &amp; Favorites</label>
+        <ul class="mind-list">
+          <li *ngIf="extracted['favorite_movie'] || profile?.favorite_movie">
+            <strong>🎬 Movie:</strong> {{ extracted['favorite_movie'] || profile?.favorite_movie }}
+          </li>
+          <li *ngIf="extracted['favorite_color'] || profile?.favorite_color">
+            <strong>🎨 Color:</strong> {{ extracted['favorite_color'] || profile?.favorite_color }}
+          </li>
+          <li *ngIf="extracted['loved_most'] || profile?.loved_most">
+            <strong>💛 Loves Most:</strong> {{ extracted['loved_most'] || profile?.loved_most }}
+          </li>
+          <li *ngIf="extracted['first_partner_place'] || profile?.first_partner_place">
+            <strong>✈️ First Trip:</strong> {{ extracted['first_partner_place'] || profile?.first_partner_place }}
+          </li>
+        </ul>
+      </div>
+
+      <div class="snapshot-section" *ngIf="(extracted['partner_top3_qualities'] || profile?.partner_top3_qualities || extracted['preferred_partner_qualities'] || profile?.preferred_partner_qualities)?.length || extracted['partner_key_quality'] || profile?.partner_key_quality">
+        <label>Must-Have Partner Qualities</label>
+        <p class="val" *ngIf="extracted['partner_key_quality'] || profile?.partner_key_quality" style="margin-bottom: 8px;">
+          Key: <strong>{{ extracted['partner_key_quality'] || profile?.partner_key_quality }}</strong>
+        </p>
+        <div class="pill-group">
+          <span class="sage-pill" *ngFor="let q of (extracted['partner_top3_qualities'] || profile?.partner_top3_qualities || extracted['preferred_partner_qualities'] || profile?.preferred_partner_qualities)">
+            {{ q }}
+          </span>
+        </div>
+      </div>
+
+      <div class="snapshot-empty" *ngIf="!(extracted['interest_tags']?.length) && !extracted['education']">
+        As you chat with BrocAi, your interests, mind archetype, and partner traits appear here automatically—zero forms required.
+      </div>
+
+      <a
+        *ngIf="session?.is_completed"
+        routerLink="/matches"
+        class="brocai-btn-primary side-cta"
+      >
+        View Ranked Matches →
+      </a>
+    </aside>
+  </div>
+</ion-content>

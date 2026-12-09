@@ -1,0 +1,159 @@
+@import "@ionic/angular/css/core.css";
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: rgba(212, 150, 125, 0.32);
+  color: inherit;
+}
+
+html,
+body {
+  font-family: var(--ion-font-family);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+  transition: background-color 0.28s ease, color 0.28s ease;
+}
+
+.font-editorial {
+  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+  letter-spacing: -0.02em;
+}
+
+ion-content {
+  --background: var(--bg-canvas);
+  --color: var(--text-primary);
+}
+
+.brocai-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #3e1b4f 0%, #6d2e68 55%, #c97f6d 135%);
+  color: #ffffff;
+  border: 1px solid rgba(242, 210, 191, 0.28);
+  border-radius: 999px;
+  padding: 13px 28px;
+  font-weight: 700;
+  font-size: 14.5px;
+  letter-spacing: 0.015em;
+  cursor: pointer;
+  box-shadow: 0 14px 32px rgba(62, 27, 79, 0.32);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, opacity 0.18s ease;
+}
+
+.brocai-btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 20px 42px rgba(109, 46, 104, 0.42);
+}
+
+.brocai-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.brocai-btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #f6dccb 0%, #df9f87 55%, #c57b6b 100%);
+  color: #190a22;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  padding: 14px 30px;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 16px 38px rgba(212, 150, 125, 0.38);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+}
+
+.brocai-btn-gold:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 22px 48px rgba(212, 150, 125, 0.52);
+}
+
+.brocai-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--bg-card-glass);
+  backdrop-filter: blur(14px);
+  color: var(--text-plum);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 12px 24px;
+  font-weight: 600;
+  font-size: 14.5px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.brocai-btn-outline:hover {
+  background: var(--bg-elevated);
+  border-color: var(--brocai-champagne);
+  transform: translateY(-1px);
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes auroraDrift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(24px, -18px) scale(1.07);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-float {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+@media (max-width: 860px) {
+  ion-content::part(scroll) {
+    padding-bottom: 86px;
+  }
+}
