@@ -29,16 +29,6 @@
             {{ profile.avatar_emoji || '✨' }}
           </ng-template>
         </label>
-        <label class="cam-pill">
-          <input
-            type="file"
-            accept="image/*"
-            hidden
-            (change)="onPhotoSelected($event)"
-            [disabled]="uploadingPhoto"
-          />
-          {{ uploadingPhoto ? 'Uploading...' : profile.profile_picture_url ? '📷 Change Photo' : '📷 Add Profile Picture' }}
-        </label>
         <button
           type="button"
           class="remove-photo-link"

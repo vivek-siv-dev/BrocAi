@@ -7,18 +7,43 @@
   font-weight: 700;
 }
 
-.navbar {
-  position: sticky;
+.navbar-wrap {
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 40;
+  padding: 16px 20px 8px;
+  pointer-events: none;
+  transition: padding 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.navbar-wrap.navbar-scrolled {
+  padding-top: 10px;
+}
+
+.navbar {
+  pointer-events: auto;
+  max-width: 1180px;
+  margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 6%;
-  background: rgba(22, 11, 38, 0.82);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 16px;
+  padding: 10px 16px 10px 20px;
+  border-radius: 9999px;
+  background: rgba(16, 7, 28, 0.54);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border: 1px solid rgba(242, 210, 191, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 36px rgba(8, 2, 14, 0.34);
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.navbar-wrap.navbar-scrolled .navbar {
+  background: rgba(14, 6, 24, 0.88);
+  border-color: rgba(242, 210, 191, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 20px 44px rgba(8, 2, 14, 0.5);
 }
 
 .logo-wrap {
@@ -65,19 +90,26 @@
 
 .nav-links {
   display: flex;
-  gap: 28px;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  margin-right: 12px;
 }
 
 .nav-links a {
   text-decoration: none;
-  color: #d7cce8;
-  font-size: 14px;
+  color: rgba(240, 232, 250, 0.88);
+  font-size: 13.5px;
   font-weight: 600;
-  transition: color 0.15s ease;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  white-space: nowrap;
+  transition: color 0.18s ease, background-color 0.18s ease;
 }
 
 .nav-links a:hover {
-  color: #e8c2ab;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .nav-buttons {
@@ -87,30 +119,48 @@
 }
 
 .home-theme-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   background: rgba(255, 255, 255, 0.08);
   color: #ffffff;
-  font-size: 16px;
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: transform 0.18s ease, background 0.18s ease;
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.home-theme-btn svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .home-theme-btn:hover {
-  transform: rotate(15deg) scale(1.06);
+  transform: rotate(16deg) scale(1.06);
   background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(242, 210, 191, 0.5);
 }
 
 .login-btn {
   text-decoration: none;
   color: #f4eefc;
-  padding: 9px 15px;
+  padding: 8px 14px;
+  border-radius: 9999px;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 13.5px;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.login-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
 }
 
 .profile-nav-btn {
@@ -148,17 +198,17 @@
 .cinema-hero {
   position: relative;
   overflow: hidden;
-  padding: 84px 6% 100px;
+  padding: 132px 6% 100px;
   background-image: linear-gradient(
       110deg,
-      rgba(13, 5, 20, 0.91) 0%,
-      rgba(30, 11, 45, 0.80) 52%,
-      rgba(18, 6, 26, 0.62) 100%
+      rgba(11, 5, 17, 0.93) 0%,
+      rgba(28, 11, 42, 0.82) 52%,
+      rgba(16, 6, 24, 0.64) 100%
     ),
-    radial-gradient(circle at 82% 72%, rgba(212, 150, 125, 0.25) 0%, transparent 46%),
-    url('/assets/images/cuple_image.jpg');
+    radial-gradient(circle at 82% 72%, rgba(212, 150, 125, 0.24) 0%, transparent 46%),
+    url('/assets/images/hero-couple.jpg');
   background-size: cover;
-  background-position: center 26%;
+  background-position: center 22%;
   color: #ffffff;
 }
 
@@ -936,14 +986,22 @@
   font-size: 13px;
 }
 
-.admin-footer-link {
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.footer-links a {
   color: #e8c2ab;
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   text-decoration: none;
-  padding: 5px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(232, 194, 171, 0.3);
+  transition: color 0.15s ease;
+}
+
+.footer-links a:hover {
+  color: #ffffff;
 }
 
 @media (max-width: 960px) {
@@ -959,6 +1017,33 @@
     display: none;
   }
   .cinema-hero {
-    padding: 44px 5% 60px;
+    padding: 112px 5% 68px;
+  }
+}
+
+@media (max-width: 640px) {
+  .navbar-wrap {
+    padding: 10px 12px 6px;
+  }
+  .navbar {
+    padding: 8px 10px 8px 14px;
+    gap: 8px;
+  }
+  .nav-buttons {
+    gap: 6px;
+  }
+  .nav-hide-mobile,
+  .logo-tag {
+    display: none;
+  }
+  .register-btn {
+    padding: 8px 14px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .login-btn {
+    padding: 7px 10px;
+    font-size: 12.5px;
+    white-space: nowrap;
   }
 }

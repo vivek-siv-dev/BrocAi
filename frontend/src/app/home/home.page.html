@@ -1,53 +1,67 @@
-<ion-content [fullscreen]="true">
-  <!-- Optional Live Announcement Banner from Admin Panel -->
+<ion-content [fullscreen]="true" [scrollEvents]="true" (ionScroll)="onContentScroll($event)">
   <div class="live-announcement" *ngIf="siteContent?.announcement_banner">
     {{ siteContent?.announcement_banner }}
   </div>
 
-  <!-- Clean Sticky Navbar -->
-  <header class="navbar">
-    <a routerLink="/home" class="logo-wrap">
-      <img
-        src="/assets/icon/brocai-official-icon.png"
-        alt="BrocAi official icon"
-        class="logo-badge-img"
-      />
-      <div class="logo-stack">
-        <span class="logo">Broc<span>Ai</span></span>
-        <span class="logo-tag">FRIEND-FIRST MATRIMONY</span>
-      </div>
-    </a>
-
-    <nav class="nav-links">
-      <a href="#how">How It Works</a>
-      <a href="#minds">Mind Profiles</a>
-    </nav>
-
-    <div class="nav-buttons">
-      <button
-        type="button"
-        class="home-theme-btn"
-        (click)="toggleTheme()"
-        [title]="isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
-        aria-label="Toggle color theme"
-      >
-        {{ isDark ? '☀️' : '🌙' }}
-      </button>
-      <a routerLink="/profile" class="profile-nav-btn">
-        👤 Profile
+  <!-- Floating Pill Navbar -->
+  <header class="navbar-wrap" [class.navbar-scrolled]="scrolled">
+    <div class="navbar">
+      <a routerLink="/home" class="logo-wrap">
+        <img
+          src="/assets/icon/brocai-official-icon.png"
+          alt="BrocAi official icon"
+          class="logo-badge-img"
+        />
+        <div class="logo-stack">
+          <span class="logo">Broc<span>Ai</span></span>
+          <span class="logo-tag">FRIEND-FIRST MATRIMONY</span>
+        </div>
       </a>
-      <ng-container *ngIf="!isLoggedIn; else loggedInCta">
-        <a routerLink="/register" [queryParams]="{ mode: 'login' }" class="login-btn">Sign In</a>
-        <a routerLink="/register" class="register-btn">Get Started</a>
-      </ng-container>
-      <ng-template #loggedInCta>
-        <a routerLink="/matches" class="login-btn">Matches</a>
-        <a routerLink="/chat" class="register-btn">Open Chat</a>
-      </ng-template>
+
+      <nav class="nav-links" aria-label="Primary sections">
+        <a href="#how">{{ isMl ? 'പ്രവർത്തന രീതി' : 'How It Works' }}</a>
+        <a href="#minds">{{ isMl ? 'മൈൻഡ് പ്രൊഫൈലുകൾ' : 'Mind Profiles' }}</a>
+        <a href="#stories">{{ isMl ? 'ബന്ധങ്ങൾ' : 'Stories' }}</a>
+      </nav>
+
+      <div class="nav-buttons">
+        <button
+          type="button"
+          class="home-theme-btn"
+          (click)="toggleTheme()"
+          [title]="isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+          [attr.aria-pressed]="isDark"
+          aria-label="Toggle color theme"
+        >
+          <svg *ngIf="isDark" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
+            />
+          </svg>
+          <svg *ngIf="!isDark" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.3 15.1A8.5 8.5 0 0 1 8.9 3.7 8.6 8.6 0 1 0 20.3 15.1Z" />
+          </svg>
+        </button>
+
+        <ng-container *ngIf="!isLoggedIn; else loggedInCta">
+          <a routerLink="/register" [queryParams]="{ mode: 'login' }" class="login-btn">
+            {{ isMl ? 'സൈൻ ഇൻ' : 'Sign In' }}
+          </a>
+          <a routerLink="/register" class="register-btn">
+            {{ isMl ? 'തുടങ്ങൂ' : 'Get Started' }}
+          </a>
+        </ng-container>
+        <ng-template #loggedInCta>
+          <a routerLink="/profile" class="login-btn nav-hide-mobile">{{ isMl ? 'പ്രൊഫൈൽ' : 'Profile' }}</a>
+          <a routerLink="/matches" class="login-btn nav-hide-mobile">{{ isMl ? 'മാച്ചുകൾ' : 'Matches' }}</a>
+          <a routerLink="/chat" class="register-btn">{{ isMl ? 'ചാറ്റ് തുറക്കൂ' : 'Open Chat' }}</a>
+        </ng-template>
+      </div>
     </div>
   </header>
 
-  <!-- Simple, Lovely & Luminous Hero -->
+  <!-- Hero Stage -->
   <section class="cinema-hero">
     <div class="aurora aurora-left"></div>
     <div class="aurora aurora-right"></div>
@@ -57,35 +71,37 @@
         <div class="hero-top-pills">
           <div class="pill-tagline">
             <span class="pulse-dot"></span>
-            {{ siteContent?.brand_tagline || 'NOT A BIO-DATA FORM · A FRIEND WHO GETS YOU' }}
+            {{
+              isMl
+                ? 'ബയോഡാറ്റ ഫോമല്ല · നിങ്ങളെ മനസ്സിലാക്കുന്ന സുഹൃത്ത്'
+                : (siteContent?.brand_tagline || 'NOT A BIO-DATA FORM · A FRIEND WHO GETS YOU')
+            }}
           </div>
 
           <div class="hero-lang-pill" role="group" aria-label="Choose language">
-            <button
-              type="button"
-              [class.active]="heroLang === 'en'"
-              (click)="setHeroLang('en')"
-            >
+            <button type="button" [class.active]="heroLang === 'en'" (click)="setHeroLang('en')">
               English
             </button>
-            <button
-              type="button"
-              [class.active]="heroLang === 'ml'"
-              (click)="setHeroLang('ml')"
-            >
+            <button type="button" [class.active]="heroLang === 'ml'" (click)="setHeroLang('ml')">
               മലയാളം
             </button>
           </div>
         </div>
 
         <h1 class="font-editorial">
-          {{ siteContent?.hero_title || 'Where two minds fall in love before you even say hello.' }}
+          {{
+            isMl
+              ? 'കാണുന്നതിന് മുമ്പേ രണ്ട് മനസ്സുകൾ പ്രണയത്തിലാകുന്ന ഇടം.'
+              : (siteContent?.hero_title || 'Where two minds fall in love before you even say hello.')
+          }}
         </h1>
 
         <p class="description">
           {{
-            siteContent?.hero_subtitle ||
-              'Forget cold checklists. Share your heart, interests, family values, and dreams with BrocAi—your warm AI friend in English or മലയാളം—and meet someone truly meant for lifelong love.'
+            isMl
+              ? 'വിരസമായ ഫോമുകൾ മറക്കൂ. നിങ്ങളുടെ മനസ്സും ഇഷ്ടങ്ങളും കുടുംബ മൂല്യങ്ങളും BrocAi-യുമായി മലയാളത്തിലോ ഇംഗ്ലീഷിലോ പങ്കുവെയ്ക്കൂ — ജീവിതകാലം മുഴുവൻ കൂടെയുള്ള പങ്കാളിയെ കണ്ടെത്തൂ.'
+              : (siteContent?.hero_subtitle ||
+                  'Forget cold checklists. Share your heart, interests, family values, and dreams with BrocAi—your warm AI friend in English or മലയാളം—and meet someone truly meant for lifelong love.')
           }}
         </p>
 
@@ -98,24 +114,25 @@
           >
             {{
               startingDemo
-                ? 'Opening BrocAi...'
-                : heroLang === 'ml'
-                  ? 'മലയാളത്തിൽ തുടങ്ങൂ →'
+                ? (isMl ? 'BrocAi തുറക്കുന്നു...' : 'Opening BrocAi...')
+                : isMl
+                  ? 'മലയാളത്തിൽ സൗജന്യ ചാറ്റ് തുടങ്ങൂ →'
                   : (siteContent?.cta_primary_text || 'Start Free Friend Chat →')
             }}
           </button>
+
           <a *ngIf="!isLoggedIn" routerLink="/register" class="hero-glass-btn">
-            Create Account
+            {{ isMl ? 'അക്കൗണ്ട് തുടങ്ങൂ' : 'Create Account' }}
           </a>
           <a *ngIf="isLoggedIn" routerLink="/profile" class="hero-glass-btn">
-            👤 My Profile
+            {{ isMl ? 'എന്റെ പ്രൊഫൈൽ' : 'My Profile' }}
           </a>
         </div>
 
         <div class="quick-highlights">
-          <span>♥ Built for lifelong love</span>
-          <span>✦ Mind, interests &amp; family harmony</span>
-          <span>✧ English &amp; മലയാളം</span>
+          <span>{{ isMl ? '♥ ആജീവനാന്ത പ്രണയത്തിനായി' : '♥ Built for lifelong love' }}</span>
+          <span>{{ isMl ? '✦ മനസ്സും കുടുംബ മൂല്യങ്ങളും' : '✦ Mind, interests & family harmony' }}</span>
+          <span>{{ isMl ? '✧ മലയാളം & English' : '✧ English & മലയാളം' }}</span>
         </div>
       </div>
 
@@ -130,7 +147,9 @@
             />
             <div>
               <div class="chat-name">BrocAi Friend</div>
-              <div class="chat-status">● Online · English &amp; മലയാളം</div>
+              <div class="chat-status">
+                ● {{ isMl ? 'ഓൺലൈൻ · മലയാളം & English' : 'Online · English & മലയാളം' }}
+              </div>
             </div>
             <span class="preview-score-badge">96% Match</span>
           </div>
@@ -160,9 +179,9 @@
           </ng-template>
 
           <div class="preview-footer">
-            <span class="tag">☕ Coffee &amp; Travel</span>
-            <span class="tag">🧠 Calm Mind</span>
-            <span class="tag">💛 Deep Talks</span>
+            <span class="tag">{{ isMl ? '☕ കാപ്പിയും യാത്രകളും' : '☕ Coffee & Travel' }}</span>
+            <span class="tag">{{ isMl ? '🧠 ശാന്തമായ മനസ്സ്' : '🧠 Calm Mind' }}</span>
+            <span class="tag">{{ isMl ? '💛 ആഴമുള്ള സംഭാഷണം' : '💛 Deep Talks' }}</span>
           </div>
         </div>
       </div>
@@ -172,38 +191,64 @@
   <!-- Simple 3-Step Journey -->
   <section class="bento-section" id="how">
     <div class="section-head">
-      <span class="eyebrow">EFFORTLESS IN 3 STEPS</span>
-      <h2 class="font-editorial">Simple, warm, and built around your mind</h2>
+      <span class="eyebrow">{{ isMl ? '3 എളുപ്പ ഘട്ടങ്ങൾ' : 'EFFORTLESS IN 3 STEPS' }}</span>
+      <h2 class="font-editorial">
+        {{ isMl ? 'ലളിതവും ഹൃദ്യവും നിങ്ങളുടെ മനസ്സിനിണങ്ങിയതും' : 'Simple, warm, and built around your mind' }}
+      </h2>
     </div>
 
     <div class="bento-grid">
       <div class="bento-card featured">
         <div class="bento-step">01</div>
-        <h3>{{ siteContent?.step1_title || 'Talk to BrocAi Like a Friend' }}</h3>
+        <h3>
+          {{
+            isMl
+              ? 'ഒരു സുഹൃത്തിനോട് എന്നപോലെ സംസാരിക്കൂ'
+              : (siteContent?.step1_title || 'Talk to BrocAi Like a Friend')
+          }}
+        </h3>
         <p>
           {{
-            siteContent?.step1_desc ||
-              'Share your name, age, city, qualification, and hobbies naturally in English or മലയാളം—no dull forms.'
+            isMl
+              ? 'വിരസമായ ഫോമുകളില്ലാതെ നിങ്ങളുടെ പേര്, നാട്, ജോലി, ഇഷ്ടങ്ങൾ എന്നിവ മലയാളത്തിലോ ഇംഗ്ലീഷിലോ പങ്കുവെയ്ക്കൂ.'
+              : (siteContent?.step1_desc ||
+                  'Share your name, age, city, qualification, and hobbies naturally in English or മലയാളം—no dull forms.')
           }}
         </p>
       </div>
       <div class="bento-card">
         <div class="bento-step">02</div>
-        <h3>{{ siteContent?.step2_title || 'Answer Mind Questions' }}</h3>
+        <h3>
+          {{
+            isMl
+              ? 'മനസ്സിനെ അറിയുന്ന ചോദ്യങ്ങൾ'
+              : (siteContent?.step2_title || 'Answer Mind Questions')
+          }}
+        </h3>
         <p>
           {{
-            siteContent?.step2_desc ||
-              'Explore how you handle disagreements, recharge your social battery, and trust a partner.'
+            isMl
+              ? 'അഭിപ്രായവ്യത്യാസങ്ങൾ എങ്ങനെ കൈകാര്യം ചെയ്യുന്നു എന്നും ബന്ധങ്ങളിലെ വിശ്വാസവും മനസ്സിലാക്കൂ.'
+              : (siteContent?.step2_desc ||
+                  'Explore how you handle disagreements, recharge your social battery, and trust a partner.')
           }}
         </p>
       </div>
       <div class="bento-card">
         <div class="bento-step">03</div>
-        <h3>{{ siteContent?.step3_title || 'Meet Your Best Matches' }}</h3>
+        <h3>
+          {{
+            isMl
+              ? 'അനുയോജ്യമായ പങ്കാളിയെ കണ്ടെത്തൂ'
+              : (siteContent?.step3_title || 'Meet Your Best Matches')
+          }}
+        </h3>
         <p>
           {{
-            siteContent?.step3_desc ||
-              'Add your photo, see ranked Interest & Mind scores, and break the ice with BrocAi conversation starters.'
+            isMl
+              ? 'ഫോട്ടോ ചേർക്കൂ, ഇഷ്ടങ്ങളുടെയും ചിന്താഗതിയുടെയും സ്കോർ കാണൂ, എളുപ്പത്തിൽ സംഭാഷണം തുടങ്ങൂ.'
+              : (siteContent?.step3_desc ||
+                  'Add your photo, see ranked Interest & Mind scores, and break the ice with BrocAi conversation starters.')
           }}
         </p>
       </div>
@@ -213,8 +258,10 @@
   <!-- Curated Community Snapshot -->
   <section class="minds-section" id="minds" *ngIf="previewProfiles.length">
     <div class="section-head">
-      <span class="eyebrow">REAL MIND ARCHETYPES</span>
-      <h2 class="font-editorial">Meet thoughtful people on BrocAi</h2>
+      <span class="eyebrow">{{ isMl ? 'യഥാർത്ഥ മൈൻഡ് പ്രൊഫൈലുകൾ' : 'REAL MIND ARCHETYPES' }}</span>
+      <h2 class="font-editorial">
+        {{ isMl ? 'BrocAi-ലെ ഹൃദ്യമായ വ്യക്തിത്വങ്ങളെ പരിചയപ്പെടൂ' : 'Meet thoughtful people on BrocAi' }}
+      </h2>
     </div>
 
     <div class="minds-grid">
@@ -239,44 +286,62 @@
 
     <div class="closing-cta-wrap">
       <button type="button" class="brocai-btn-primary" (click)="startInstantFriendChat(heroLang)">
-        Find Your Mind Match Now →
+        {{ isMl ? 'നിങ്ങളുടെ മൈൻഡ് മാച്ച് കണ്ടെത്തൂ →' : 'Find Your Mind Match Now →' }}
       </button>
     </div>
   </section>
 
-  <!-- Cinematic Romance & Family Harmony Showcase -->
-  <section class="love-stories-section">
+  <!-- Editorial Romance & Family Harmony Showcase -->
+  <section class="love-stories-section" id="stories">
     <div class="section-head">
-      <span class="eyebrow">BUILT FOR EVERY CHAPTER OF LOVE</span>
-      <h2 class="font-editorial">From first coffee conversations to lifelong family grace</h2>
+      <span class="eyebrow">{{ isMl ? 'പ്രണയത്തിന്റെ ഓരോ ഘട്ടത്തിനും' : 'BUILT FOR EVERY CHAPTER OF LOVE' }}</span>
+      <h2 class="font-editorial">
+        {{
+          isMl
+            ? 'ആദ്യ കാപ്പി സംഭാഷണം മുതൽ ജീവിതകാലം മുഴുവൻ കൂടെയുള്ള കുടുംബ ബന്ധം വരെ'
+            : 'From first coffee conversations to lifelong family grace'
+        }}
+      </h2>
     </div>
 
     <div class="love-stories-grid">
       <article class="story-photo-card">
         <img
-          src="/assets/images/cuple_image2.jpg"
+          src="/assets/images/story-coffee.jpg"
           alt="Joyful couple sharing morning coffee together"
           loading="lazy"
         />
         <div class="story-scrim"></div>
         <div class="story-caption">
-          <span class="story-tag">HEART &amp; MIND MATCH</span>
-          <h3>Conversations that turn into forever</h3>
-          <p>Matched on humor, dreams, favorite films, and how you love on quiet mornings.</p>
+          <span class="story-tag">{{ isMl ? 'ഹൃദയവും മനസ്സും ചേരുന്നു' : 'HEART & MIND MATCH' }}</span>
+          <h3>{{ isMl ? 'എന്നേക്കും നിലനിൽക്കുന്ന സംഭാഷണങ്ങൾ' : 'Conversations that turn into forever' }}</h3>
+          <p>
+            {{
+              isMl
+                ? 'നിങ്ങളുടെ തമാശകളും സ്വപ്നങ്ങളും ജീവിതശൈലിയും ഒത്തുപോകുന്ന പങ്കാളി.'
+                : 'Matched on humor, dreams, favorite films, and how you love on quiet mornings.'
+            }}
+          </p>
         </div>
       </article>
 
       <article class="story-photo-card ring-focus">
         <img
-          src="/assets/images/ring.jpg"
-          alt="Engagement diamond ring and wedding band in a warm velvet box"
+          src="/assets/images/story-ring.jpg"
+          alt="Engagement diamond ring and wedding band in a velvet box"
           loading="lazy"
         />
         <div class="story-scrim"></div>
         <div class="story-caption">
-          <span class="story-tag">LIFELONG PROMISE · ENGLISH &amp; മലയാളം</span>
-          <h3>From one sincere hello to a lifetime ring</h3>
-          <p>Thoughtful matching that honors your mind, heart, parents, and family values.</p>
+          <span class="story-tag">{{ isMl ? 'ആജീവനാന്ത വാഗ്ദാനം' : 'LIFELONG PROMISE · ENGLISH & മലയാളം' }}</span>
+          <h3>{{ isMl ? 'ആദ്യ സംസാരത്തിൽ നിന്ന് ഒരുമിച്ചുള്ള ജീവിതത്തിലേക്ക്' : 'From one sincere hello to a lifetime ring' }}</h3>
+          <p>
+            {{
+              isMl
+                ? 'മനസ്സിനും ഹൃദയത്തിനും കുടുംബ മൂല്യങ്ങൾക്കും പ്രാധാന്യം നൽകുന്ന മാച്ച്മേക്കിംഗ്.'
+                : 'Thoughtful matching that honors your mind, heart, parents, and family values.'
+            }}
+          </p>
         </div>
       </article>
     </div>
@@ -292,8 +357,17 @@
         />
         <div class="logo">Broc<span>Ai</span></div>
       </div>
-      <p>{{ siteContent?.footer_text || 'Mindful Matrimony · English & മലയാളം · Web & Mobile' }}</p>
-      <a routerLink="/admin-panel" class="admin-footer-link">Admin Control</a>
+      <p>
+        {{
+          isMl
+            ? 'മനസ്സിനെ അറിയുന്ന വിവാഹ സഹായി · മലയാളം & English · വെബ് & മൊബൈൽ'
+            : (siteContent?.footer_text || 'Mindful Matrimony · English & മലയാളം · Web & Mobile')
+        }}
+      </p>
+      <div class="footer-links">
+        <a routerLink="/register">{{ isMl ? 'തുടങ്ങൂ' : 'Get Started' }}</a>
+        <a routerLink="/register" [queryParams]="{ mode: 'login' }">{{ isMl ? 'സൈൻ ഇൻ' : 'Sign In' }}</a>
+      </div>
     </div>
   </footer>
 </ion-content>

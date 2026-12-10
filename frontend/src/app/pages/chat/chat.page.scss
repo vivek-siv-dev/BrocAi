@@ -641,10 +641,11 @@
 @media (max-width: 960px) {
   .chat-workspace {
     grid-template-columns: 1fr;
-    padding: 12px;
+    padding: 12px 14px 24px;
   }
   .chat-panel {
-    height: calc(100vh - 154px);
+    height: calc(100dvh - 140px);
+    min-height: 360px;
   }
   .mobile-snap-btn {
     display: inline-block;
@@ -658,5 +659,15 @@
   }
   .progress-wrap {
     display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .chat-workspace {
+    padding: 10px 12px 92px;
+  }
+  .chat-panel {
+    height: calc(100dvh - 174px);
+    min-height: 340px;
   }
 }

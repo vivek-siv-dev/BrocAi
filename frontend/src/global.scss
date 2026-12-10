@@ -25,18 +25,33 @@ body {
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   scroll-behavior: smooth;
   transition: background-color 0.28s ease, color 0.28s ease;
 }
 
-.font-editorial {
-  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
-  letter-spacing: -0.02em;
+/* Prevent Ionic stacked page ghosting / bleed-through during navigation */
+.ion-page {
+  background: var(--bg-canvas);
+}
+
+ion-router-outlet > .ion-page-hidden {
+  display: none !important;
 }
 
 ion-content {
   --background: var(--bg-canvas);
   --color: var(--text-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brocai-rose);
+  outline-offset: 2px;
+}
+
+.font-editorial {
+  font-family: 'Fraunces', 'Noto Sans Malayalam', Georgia, 'Times New Roman', serif;
+  letter-spacing: -0.025em;
 }
 
 .brocai-btn-primary {
@@ -46,20 +61,24 @@ ion-content {
   gap: 8px;
   background: linear-gradient(135deg, #3e1b4f 0%, #6d2e68 55%, #c97f6d 135%);
   color: #ffffff;
-  border: 1px solid rgba(242, 210, 191, 0.28);
-  border-radius: 999px;
-  padding: 13px 28px;
+  border: 1px solid rgba(242, 210, 191, 0.3);
+  border-radius: 9999px;
+  padding: 12px 26px;
   font-weight: 700;
   font-size: 14.5px;
-  letter-spacing: 0.015em;
+  letter-spacing: 0.01em;
   cursor: pointer;
-  box-shadow: 0 14px 32px rgba(62, 27, 79, 0.32);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, opacity 0.18s ease;
+  text-decoration: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 12px 28px rgba(62, 27, 79, 0.3);
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s ease,
+    opacity 0.18s ease;
 }
 
 .brocai-btn-primary:hover:not(:disabled) {
-  transform: translateY(-2px) scale(1.01);
-  box-shadow: 0 20px 42px rgba(109, 46, 104, 0.42);
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 18px 38px rgba(109, 46, 104, 0.42);
 }
 
 .brocai-btn-primary:disabled {
@@ -72,22 +91,31 @@ ion-content {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(135deg, #f6dccb 0%, #df9f87 55%, #c57b6b 100%);
+  background: linear-gradient(135deg, #f7dfd0 0%, #e0a38b 55%, #c67c6c 100%);
   color: #190a22;
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  border-radius: 999px;
-  padding: 14px 30px;
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  border-radius: 9999px;
+  padding: 13px 28px;
   font-weight: 700;
   font-size: 15px;
   letter-spacing: 0.01em;
   cursor: pointer;
-  box-shadow: 0 16px 38px rgba(212, 150, 125, 0.38);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+  text-decoration: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 14px 34px rgba(212, 150, 125, 0.36);
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s ease,
+    opacity 0.18s ease;
 }
 
 .brocai-btn-gold:hover:not(:disabled) {
-  transform: translateY(-2px) scale(1.01);
-  box-shadow: 0 22px 48px rgba(212, 150, 125, 0.52);
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 20px 44px rgba(212, 150, 125, 0.5);
+}
+
+.brocai-btn-gold:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .brocai-btn-outline {
@@ -97,19 +125,21 @@ ion-content {
   gap: 8px;
   background: var(--bg-card-glass);
   backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   color: var(--text-plum);
   border: 1.5px solid var(--border-strong);
-  border-radius: 999px;
-  padding: 12px 24px;
+  border-radius: 9999px;
+  padding: 11px 22px;
   font-weight: 600;
-  font-size: 14.5px;
+  font-size: 14px;
   cursor: pointer;
+  text-decoration: none;
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
-.brocai-btn-outline:hover {
+.brocai-btn-outline:hover:not(:disabled) {
   background: var(--bg-elevated);
-  border-color: var(--brocai-champagne);
+  border-color: var(--brocai-rose);
   transform: translateY(-1px);
 }
 
@@ -130,7 +160,7 @@ ion-content {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-8px);
+    transform: translateY(-7px);
   }
 }
 
@@ -154,6 +184,17 @@ ion-content {
 
 @media (max-width: 860px) {
   ion-content::part(scroll) {
-    padding-bottom: 86px;
+    padding-bottom: 92px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

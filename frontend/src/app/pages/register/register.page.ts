@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 import { BrocAiApiService } from '../../services/brocai-api.service';
+import { ThemeService } from '../../services/theme.service';
 
 @Component({
   selector: 'app-register',
@@ -15,6 +16,7 @@ export class RegisterPage implements OnInit {
   private readonly api = inject(BrocAiApiService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly themeService = inject(ThemeService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   mode: 'register' | 'login' = 'register';
@@ -22,9 +24,19 @@ export class RegisterPage implements OnInit {
   name = '';
   email = '';
   password = '';
+  showPassword = false;
   loading = false;
   guestLoading = false;
   errorMsg = '';
+
+  get isDark(): boolean {
+    return this.themeService.isDark;
+  }
+
+  toggleTheme(): void {
+    this.themeService.toggle();
+    this.cdr.detectChanges();
+  }
 
   ngOnInit(): void {
     this.chatLanguage = this.api.getPreferredLanguage();
@@ -93,7 +105,7 @@ export class RegisterPage implements OnInit {
       },
       error: () => {
         this.guestLoading = false;
-        this.errorMsg = 'Backend server unreachable. Make sure Django is running on port 8000.';
+        this.errorMsg = 'Backend server unreachable. Make sure the BrocAi server is running.';
         this.cdr.detectChanges();
       },
     });

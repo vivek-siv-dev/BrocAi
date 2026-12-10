@@ -21,6 +21,7 @@ export class HomePage implements OnInit {
   siteContent: SiteContent | null = null;
   startingDemo = false;
   heroLang: 'en' | 'ml' = 'en';
+  scrolled = false;
 
   get isLoggedIn(): boolean {
     return this.api.hasToken();
@@ -28,6 +29,18 @@ export class HomePage implements OnInit {
 
   get isDark(): boolean {
     return this.themeService.isDark;
+  }
+
+  get isMl(): boolean {
+    return this.heroLang === 'ml';
+  }
+
+  onContentScroll(ev: CustomEvent<{ scrollTop: number }>): void {
+    const next = (ev?.detail?.scrollTop ?? 0) > 24;
+    if (next !== this.scrolled) {
+      this.scrolled = next;
+      this.cdr.detectChanges();
+    }
   }
 
   toggleTheme(): void {
@@ -41,6 +54,9 @@ export class HomePage implements OnInit {
       next: (res) => {
         this.siteContent = res.content;
         this.cdr.detectChanges();
+      },
+      error: () => {
+        this.siteContent = null;
       },
     });
     this.api.getPreviewProfiles().subscribe({

@@ -1,5 +1,5 @@
 :root {
-  --brocai-obsidian: #0d0614;
+  --brocai-obsidian: #0b0511;
   --brocai-plum: #381b49;
   --brocai-plum-dark: #210e2e;
   --brocai-plum-soft: #562c6e;
@@ -11,35 +11,42 @@
   --brocai-surface: #ffffff;
   --brocai-blush: #f5ebf1;
   --brocai-ink: #22142b;
-  --brocai-muted: #70617a;
+  --brocai-muted: #6e5f78;
   --brocai-sage: #2b6f60;
   --brocai-sage-soft: #e6f4f0;
 
   /* Light Theme: Warm Silk & Rose Champagne */
-  --bg-canvas: #fdf9f7;
+  --bg-canvas: #fcf8f6;
   --bg-elevated: #ffffff;
-  --bg-subtle: #fbf5f7;
-  --bg-glass: rgba(253, 249, 247, 0.86);
+  --bg-subtle: #f7f0f4;
+  --bg-glass: rgba(255, 252, 250, 0.86);
   --bg-card-glass: rgba(255, 255, 255, 0.94);
-  --bg-pill: #f4e8f0;
-  --bg-chip: #fdf8f6;
+  --bg-pill: #f3e6ef;
+  --bg-chip: #fcf6f4;
   --bg-chip-rose: #faece5;
   --bg-chip-sage: #e6f4f0;
-  --bg-input: #fcf7f9;
-  --bg-bubble-bot: #f5edf4;
-  --bg-whisper: #fdf7f5;
+  --bg-input: #faf4f7;
+  --bg-bubble-bot: #f4ecf3;
+  --bg-whisper: #fdf6f3;
 
-  --text-primary: #22142b;
-  --text-secondary: #6e5f78;
+  --dock-bg: rgba(255, 255, 255, 0.92);
+  --dock-border: rgba(56, 27, 73, 0.12);
+  --dock-text: #6e5f78;
+  --dock-active-bg: linear-gradient(135deg, #3e1b4f 0%, #6d2e68 100%);
+  --dock-active-text: #ffffff;
+
+  --text-primary: #21122a;
+  --text-secondary: #685973;
   --text-accent: #a6624d;
   --text-plum: #381b49;
   --text-chip-rose: #944e39;
-  --text-chip-sage: #26695a;
+  --text-chip-sage: #246657;
 
   --border-hairline: rgba(56, 27, 73, 0.09);
-  --border-strong: rgba(212, 150, 125, 0.42);
-  --shadow-card: 0 20px 52px rgba(34, 20, 43, 0.07);
-  --shadow-elevated: 0 32px 72px rgba(34, 20, 43, 0.14);
+  --border-strong: rgba(176, 108, 86, 0.36);
+  --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-card: 0 2px 6px rgba(34, 20, 43, 0.04), 0 18px 46px -10px rgba(34, 20, 43, 0.08);
+  --shadow-elevated: 0 4px 12px rgba(34, 20, 43, 0.06), 0 30px 68px -14px rgba(34, 20, 43, 0.14);
 
   --ion-color-primary: #381b49;
   --ion-color-primary-rgb: 56, 27, 73;
@@ -50,23 +57,30 @@
 
   --ion-background-color: var(--bg-canvas);
   --ion-text-color: var(--text-primary);
-  --ion-font-family: 'Plus Jakarta Sans', 'Nirmala UI', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --ion-font-family:
+    'Plus Jakarta Sans', 'Noto Sans Malayalam', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 :root[data-theme='dark'] {
   /* Dark Theme: Velvet Noir & Luminous Rose-Champagne */
   --bg-canvas: #0b0511;
-  --bg-elevated: #150d20;
-  --bg-subtle: #1d122b;
-  --bg-glass: rgba(14, 7, 22, 0.84);
-  --bg-card-glass: rgba(24, 14, 36, 0.9);
-  --bg-pill: rgba(242, 210, 191, 0.1);
-  --bg-chip: #221533;
+  --bg-elevated: #160e22;
+  --bg-subtle: #1d122c;
+  --bg-glass: rgba(15, 8, 24, 0.84);
+  --bg-card-glass: rgba(24, 14, 38, 0.9);
+  --bg-pill: rgba(242, 210, 191, 0.11);
+  --bg-chip: #221534;
   --bg-chip-rose: rgba(242, 210, 191, 0.13);
   --bg-chip-sage: rgba(110, 224, 198, 0.14);
-  --bg-input: #100919;
-  --bg-bubble-bot: #231636;
-  --bg-whisper: rgba(242, 210, 191, 0.05);
+  --bg-input: #10091a;
+  --bg-bubble-bot: #231637;
+  --bg-whisper: rgba(242, 210, 191, 0.06);
+
+  --dock-bg: rgba(18, 8, 28, 0.92);
+  --dock-border: rgba(242, 210, 191, 0.22);
+  --dock-text: #cbbfe0;
+  --dock-active-bg: linear-gradient(135deg, rgba(242, 210, 191, 0.26), rgba(169, 44, 92, 0.36));
+  --dock-active-text: #ffffff;
 
   --text-primary: #fbf6fc;
   --text-secondary: #bfb0cd;
@@ -75,10 +89,11 @@
   --text-chip-rose: #f5d5c2;
   --text-chip-sage: #7be6cd;
 
-  --border-hairline: rgba(242, 210, 191, 0.13);
+  --border-hairline: rgba(242, 210, 191, 0.14);
   --border-strong: rgba(242, 210, 191, 0.34);
-  --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.56);
-  --shadow-elevated: 0 36px 84px rgba(0, 0, 0, 0.72);
+  --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.32), 0 24px 56px -12px rgba(0, 0, 0, 0.56);
+  --shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.44), 0 36px 84px -14px rgba(0, 0, 0, 0.72);
 
   --ion-background-color: var(--bg-canvas);
   --ion-text-color: var(--text-primary);

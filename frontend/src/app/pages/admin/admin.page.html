@@ -9,9 +9,6 @@
       <p class="sub">
         Sign in with your BrocAi staff account to review deletion feedback, manage profiles &amp; Prime access, and update live website content.
       </p>
-      <div class="demo-hint">
-        Default local admin: <strong>admin@brocai.app</strong> / <strong>admin123</strong>
-      </div>
       <div class="err-box" *ngIf="errorMsg">{{ errorMsg }}</div>
       <form (ngSubmit)="signInAsAdmin()" class="login-form">
         <input type="email" name="email" [(ngModel)]="loginEmail" placeholder="Admin email" required />
