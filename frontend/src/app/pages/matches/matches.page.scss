@@ -440,6 +440,8 @@
   padding: 9px 16px;
   font-size: 12.5px;
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
 }
 
@@ -673,14 +675,43 @@
   flex-wrap: wrap;
 }
 
+@media (max-width: 1024px) {
+  .matches-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 @media (max-width: 720px) {
+  .matches-shell {
+    padding: 18px 14px 104px;
+  }
+  .matches-hero {
+    padding: 22px 18px;
+  }
   .matches-grid {
     grid-template-columns: 1fr;
+  }
+  .search-input {
+    min-width: 0;
+    width: 100%;
+  }
+  .search-sort-group {
+    width: 100%;
   }
   .four-pillars {
     grid-template-columns: repeat(2, 1fr);
   }
   .mind-details-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .match-card {
+    padding: 18px 16px;
+  }
+  .connect-btn {
+    padding: 8px 13px;
+    font-size: 12px;
   }
 }

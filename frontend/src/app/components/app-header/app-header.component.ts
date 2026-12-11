@@ -91,7 +91,7 @@ import { ThemeService } from '../../services/theme.service';
     </header>
 
     <!-- Platform-Friendly Bottom Navigation Dock on Mobile -->
-    <nav class="mobile-dock" *ngIf="loggedIn" aria-label="Mobile navigation">
+    <nav class="mobile-dock" [class.with-admin]="isAdmin" *ngIf="loggedIn" aria-label="Mobile navigation">
       <a routerLink="/chat" routerLinkActive="active" class="dock-item">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
@@ -117,6 +117,12 @@ import { ThemeService } from '../../services/theme.service';
           <circle cx="12" cy="7" r="4" />
         </svg>
         <span>Profile</span>
+      </a>
+      <a *ngIf="isAdmin" routerLink="/admin-panel" routerLinkActive="active" class="dock-item">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        </svg>
+        <span>Admin</span>
       </a>
     </nav>
   `,
@@ -320,26 +326,60 @@ import { ThemeService } from '../../services/theme.service';
       .mobile-dock {
         display: none;
       }
-      @media (max-width: 860px) {
+      @media (max-width: 1024px) {
+        .app-header {
+          padding: 10px 14px 6px;
+        }
+        .header-shell {
+          padding: 7px 10px 7px 12px;
+          gap: 8px;
+        }
+        .brand-mark-img {
+          width: 34px;
+          height: 34px;
+        }
+        .brand-name {
+          font-size: 17px;
+        }
+        .brand-sub,
+        .user-chip-name {
+          display: none;
+        }
+        .user-chip {
+          padding: 2px;
+        }
+        .theme-toggle-btn {
+          width: 34px;
+          height: 34px;
+        }
+        .header-actions {
+          gap: 6px;
+        }
+        .nav-pill {
+          padding: 6px 10px;
+          font-size: 12px;
+        }
+        .signout-btn {
+          padding: 6px 10px;
+          font-size: 11.5px;
+          white-space: nowrap;
+        }
+      }
+      @media (max-width: 720px) {
         .app-header {
           padding: 10px 12px 4px;
         }
         .header-shell {
           padding: 8px 12px 8px 14px;
         }
-        .brand-sub,
-        .nav-links,
-        .user-chip-name {
+        .nav-links {
           display: none;
-        }
-        .user-chip {
-          padding: 3px;
         }
         .mobile-dock {
           position: fixed;
-          left: 14px;
-          right: 14px;
-          bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+          left: 12px;
+          right: 12px;
+          bottom: calc(10px + env(safe-area-inset-bottom, 0px));
           z-index: 60;
           display: grid;
           grid-template-columns: repeat(4, 1fr);
@@ -351,6 +391,9 @@ import { ThemeService } from '../../services/theme.service';
           -webkit-backdrop-filter: blur(22px) saturate(170%);
           border: 1px solid var(--dock-border);
           box-shadow: var(--shadow-elevated);
+        }
+        .mobile-dock.with-admin {
+          grid-template-columns: repeat(5, 1fr);
         }
         .dock-item {
           display: flex;

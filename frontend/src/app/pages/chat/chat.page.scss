@@ -445,6 +445,7 @@
 
 .input-bar input {
   flex: 1;
+  min-width: 0;
   border: 1.5px solid var(--border-hairline);
   background: var(--bg-input);
   border-radius: 999px;
@@ -662,12 +663,52 @@
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 720px) {
   .chat-workspace {
     padding: 10px 12px 92px;
   }
   .chat-panel {
-    height: calc(100dvh - 174px);
+    height: calc(100dvh - 170px);
     min-height: 340px;
+  }
+}
+
+@media (max-width: 640px) {
+  .chat-topbar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .friend-id {
+    width: 100%;
+    min-width: 0;
+  }
+  .friend-id h2 {
+    font-size: 14.5px;
+  }
+  .topbar-right {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .lang-switch button {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+  .composer-area {
+    padding: 10px 12px 14px;
+  }
+  .input-bar input {
+    padding: 10px 14px;
+    font-size: 13.5px;
+  }
+  .send-btn {
+    padding: 0 16px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .chips-list {
+    max-height: 96px;
   }
 }

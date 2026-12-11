@@ -377,6 +377,8 @@
   font-weight: 700;
   padding: 4px 10px;
   border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .bento-step {
@@ -1004,20 +1006,31 @@
   color: #ffffff;
 }
 
-@media (max-width: 960px) {
-  .hero-grid,
+@media (max-width: 1024px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .bento-grid,
+  .minds-grid,
+  .love-stories-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .nav-links,
+  .logo-tag {
+    display: none;
+  }
+  .cinema-hero {
+    padding: 112px 5% 68px;
+  }
+}
+
+@media (max-width: 720px) {
   .bento-grid,
   .compare-grid,
   .minds-grid,
   .love-stories-grid,
   .trust-row {
     grid-template-columns: 1fr;
-  }
-  .nav-links {
-    display: none;
-  }
-  .cinema-hero {
-    padding: 112px 5% 68px;
   }
 }
 
@@ -1045,5 +1058,12 @@
     padding: 7px 10px;
     font-size: 12.5px;
     white-space: nowrap;
+  }
+  .chat-preview-header {
+    gap: 8px;
+  }
+  .preview-score-badge {
+    font-size: 10.5px;
+    padding: 4px 8px;
   }
 }

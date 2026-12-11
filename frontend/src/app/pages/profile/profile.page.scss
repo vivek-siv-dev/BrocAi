@@ -679,7 +679,19 @@
   margin-bottom: 14px;
 }
 
-@media (max-width: 820px) {
+@media (max-width: 1024px) {
+  .basic-summary-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .profile-shell {
+    padding: 18px 14px 104px;
+  }
+  .profile-hero {
+    padding: 22px 18px;
+  }
   .profile-grid,
   .social-grid,
   .basic-summary-grid,

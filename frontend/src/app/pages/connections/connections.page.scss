@@ -235,6 +235,7 @@
 
 .thread-composer input {
   flex: 1;
+  min-width: 0;
   border: 1.5px solid var(--border-hairline);
   background: var(--bg-input);
   color: var(--text-primary);
@@ -251,5 +252,11 @@
   }
   .thread-main {
     min-height: 440px;
+  }
+}
+
+@media (max-width: 720px) {
+  .conn-shell {
+    padding: 18px 14px 104px;
   }
 }

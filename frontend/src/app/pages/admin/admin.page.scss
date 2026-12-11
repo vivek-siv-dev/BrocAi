@@ -403,3 +403,13 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 720px) {
+  .admin-shell {
+    padding: 18px 14px 104px;
+  }
+  .toolbar input {
+    max-width: 100%;
+    width: 100%;
+  }
+}
